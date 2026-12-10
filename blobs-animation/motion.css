@@ -27,8 +27,8 @@
 }
 
 .blob[data-layer="Blobs-Anim-1"] {
-  top: 5.56px;
-  left: calc(50% - 126.82px);
+  top: 47.56px;
+  left: calc(50% - 118.82px);
   --glide-duration: 17s;
   --glide-delay: -4.25s;
   --left: -34px;
@@ -41,8 +41,8 @@
 }
 
 .blob[data-layer="Blobs-Anim-2"] {
-  top: 39.03px;
-  left: -92px;
+  top: 70.03px;
+  left: 8.14px;
   --glide-duration: 23s;
   --glide-delay: -17.25s;
   --left: -21px;
