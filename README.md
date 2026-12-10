@@ -31,3 +31,10 @@ T-Chess Prototype
 - [Сравнение размеров Onboarding](https://folamhmark.github.io/T-Chess/adaptivy/)
 - [Сравнение размеров экрана «Игра»](https://folamhmark.github.io/T-Chess/adaptivy/game.html)
 - [Правила адаптации и исходники](adaptivy/)
+
+## Анимация фона
+
+Два пятна из Figma плавно скользят в верхней части экрана «Игра».
+
+- [Открыть прототип](https://folamhmark.github.io/T-Chess/blobs-animation/)
+- [Исходники и настройки движения](blobs-animation/)
