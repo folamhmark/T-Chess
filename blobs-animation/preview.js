@@ -1,7 +1,23 @@
 const preview = document.querySelector("iframe");
 const motionControl = document.querySelector(".motion-control");
 const prototypeUrl = new URL(".", window.location.href);
+const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 let background;
+
+function needsMotionOverride() {
+  return motionPreference.matches && !background.hasAttribute("data-motion-override");
+}
+
+function updateMotionControl() {
+  if (!background || background.hidden) return;
+  if (needsMotionOverride()) {
+    motionControl.textContent = "Включить анимацию";
+    return;
+  }
+  motionControl.textContent = background.hasAttribute("data-paused")
+    ? "Продолжить анимацию"
+    : "Пауза анимации";
+}
 
 function mountAnimation() {
   const game = preview.contentDocument;
@@ -15,7 +31,7 @@ function mountAnimation() {
 
   const stylesheet = game.createElement("link");
   stylesheet.rel = "stylesheet";
-  stylesheet.href = new URL("motion.css", prototypeUrl);
+  stylesheet.href = new URL("motion.css?v=visible-motion", prototypeUrl);
 
   background = game.createElement("div");
   background.className = "blobs";
@@ -39,7 +55,7 @@ function mountAnimation() {
   stylesheet.addEventListener("load", () => {
     if (background !== mountedBackground) return;
     background.hidden = false;
-    motionControl.textContent = "Пауза анимации";
+    updateMotionControl();
     motionControl.hidden = false;
   }, { once: true });
   screen.prepend(background);
@@ -50,6 +66,16 @@ preview.addEventListener("load", mountAnimation);
 if (preview.contentDocument?.readyState === "complete") mountAnimation();
 
 motionControl.addEventListener("click", () => {
-  const paused = background.toggleAttribute("data-paused");
-  motionControl.textContent = paused ? "Продолжить анимацию" : "Пауза анимации";
+  if (needsMotionOverride()) {
+    background.setAttribute("data-motion-override", "");
+    background.removeAttribute("data-paused");
+  } else {
+    background.toggleAttribute("data-paused");
+  }
+  updateMotionControl();
+});
+
+motionPreference.addEventListener("change", () => {
+  background?.removeAttribute("data-motion-override");
+  updateMotionControl();
 });

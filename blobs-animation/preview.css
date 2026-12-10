@@ -43,18 +43,12 @@ iframe {
 
 @media (max-width: 430px) {
   main {
-    padding-top: 0;
+    padding-top: 8px;
   }
 }
 
 @media (max-height: 811px) {
   iframe {
     height: min(744px, 100dvh);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .motion-control {
-    display: none;
   }
 }

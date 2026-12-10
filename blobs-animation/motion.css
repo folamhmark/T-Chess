@@ -27,30 +27,30 @@
 }
 
 .blob[data-layer="Blobs-Anim-1"] {
-  top: 47.56px;
-  left: calc(50% - 118.82px);
-  --glide-duration: 17s;
-  --glide-delay: -4.25s;
-  --left: -34px;
-  --right: 27px;
-  --breathe-duration: 11s;
-  --breathe-delay: -2.75s;
-  --rise: -9px;
-  --fall: 7px;
+  top: -88px;
+  left: calc(50% - 175px);
+  --glide-duration: 8.4s;
+  --glide-delay: -2.1s;
+  --left: -86px;
+  --right: 92px;
+  --breathe-duration: 6.8s;
+  --breathe-delay: -1.7s;
+  --rise: -24px;
+  --fall: 14px;
   --tilt: 3deg;
 }
 
 .blob[data-layer="Blobs-Anim-2"] {
-  top: 70.03px;
-  left: 8.14px;
-  --glide-duration: 23s;
-  --glide-delay: -17.25s;
-  --left: -21px;
-  --right: 38px;
-  --breathe-duration: 15s;
-  --breathe-delay: -11.25s;
-  --rise: -7px;
-  --fall: 10px;
+  top: -41px;
+  left: -28px;
+  --glide-duration: 11.6s;
+  --glide-delay: -8.7s;
+  --left: -75px;
+  --right: 121px;
+  --breathe-duration: 9.2s;
+  --breathe-delay: -6.9s;
+  --rise: -28px;
+  --fall: 16px;
   --tilt: -4deg;
 }
 
@@ -60,8 +60,8 @@
 }
 
 @keyframes blob-breathe {
-  0%, 100% { transform: translateY(var(--rise)) rotate(var(--tilt)) scale(0.98); }
-  50% { transform: translateY(var(--fall)) rotate(calc(-1 * var(--tilt))) scale(1.035); }
+  0%, 100% { transform: translateY(var(--rise)) rotate(var(--tilt)) scale(0.94); }
+  50% { transform: translateY(var(--fall)) rotate(calc(-1 * var(--tilt))) scale(1.08); }
 }
 
 .blobs[data-paused] .blob,
@@ -70,7 +70,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .blob, .blob img {
+  .blobs:not([data-motion-override]) .blob,
+  .blobs:not([data-motion-override]) .blob img {
     animation: none;
   }
 }
