@@ -1,20 +1,16 @@
 .game-screen {
-  isolation: isolate;
-}
-
-.exercise {
   position: relative;
+  isolation: isolate;
 }
 
 .blobs {
   position: absolute;
   z-index: -1;
-  inset-block-start: -36px;
-  inset-inline: calc(-1 * var(--side-inset));
-  height: 180px;
+  inset: 0 0 auto;
+  height: min(430px, 62vh);
   overflow: hidden;
   pointer-events: none;
-  mask-image: linear-gradient(transparent, #000 24px, #000 126px, transparent);
+  mask-image: linear-gradient(#000 88%, transparent);
 }
 
 .blob {
@@ -31,12 +27,12 @@
 }
 
 .blob[data-layer="Blobs-Anim-1"] {
-  top: -150px;
-  left: calc(40% - 188px);
+  top: -88px;
+  left: calc(50% - 175px);
   --glide-duration: 8.4s;
   --glide-delay: -2.1s;
-  --left: -64px;
-  --right: 65px;
+  --left: -86px;
+  --right: 92px;
   --breathe-duration: 6.8s;
   --breathe-delay: -1.7s;
   --rise: -24px;
@@ -45,12 +41,12 @@
 }
 
 .blob[data-layer="Blobs-Anim-2"] {
-  top: -100px;
-  left: -75px;
+  top: -41px;
+  left: -28px;
   --glide-duration: 11.6s;
   --glide-delay: -8.7s;
-  --left: -66px;
-  --right: 90px;
+  --left: -75px;
+  --right: 121px;
   --breathe-duration: 9.2s;
   --breathe-delay: -6.9s;
   --rise: -28px;

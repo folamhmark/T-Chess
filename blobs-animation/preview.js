@@ -21,8 +21,8 @@ function updateMotionControl() {
 
 function mountAnimation() {
   const game = preview.contentDocument;
-  const exercise = game?.querySelector(".game-screen .exercise");
-  if (!exercise) {
+  const screen = game?.querySelector(".game-screen");
+  if (!screen) {
     background = undefined;
     motionControl.hidden = true;
     return;
@@ -31,7 +31,7 @@ function mountAnimation() {
 
   const stylesheet = game.createElement("link");
   stylesheet.rel = "stylesheet";
-  stylesheet.href = new URL("motion.css?v=penguin", prototypeUrl);
+  stylesheet.href = new URL("motion.css?v=visible-motion", prototypeUrl);
 
   background = game.createElement("div");
   background.className = "blobs";
@@ -58,7 +58,7 @@ function mountAnimation() {
     updateMotionControl();
     motionControl.hidden = false;
   }, { once: true });
-  exercise.prepend(background);
+  screen.prepend(background);
   game.head.append(stylesheet);
 }
 
