@@ -31,20 +31,20 @@ function mountAnimation() {
 
   const stylesheet = game.createElement("link");
   stylesheet.rel = "stylesheet";
-  stylesheet.href = new URL("motion.css?v=ice", prototypeUrl);
+  stylesheet.href = new URL("motion.css?v=figma-sync", prototypeUrl);
 
   background = game.createElement("div");
   background.className = "blobs";
   background.hidden = true;
   background.setAttribute("aria-hidden", "true");
 
-  for (const [number, asset] of [[1, "blob-one.svg"], [2, "blob-two.svg"]]) {
+  for (const [number, asset] of [[2, "blob-two.svg"], [1, "blob-one.svg"]]) {
     const blob = game.createElement("div");
     blob.className = "blob";
     blob.dataset.layer = `Blobs-Anim-${number}`;
 
     const image = game.createElement("img");
-    image.src = new URL(`assets/${asset}?v=ice`, prototypeUrl);
+    image.src = new URL(`assets/${asset}?v=figma-sync`, prototypeUrl);
     image.alt = "";
     image.draggable = false;
     blob.append(image);
