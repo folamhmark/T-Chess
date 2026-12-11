@@ -31,7 +31,7 @@ function mountAnimation() {
 
   const stylesheet = game.createElement("link");
   stylesheet.rel = "stylesheet";
-  stylesheet.href = new URL("motion.css?v=visible-motion", prototypeUrl);
+  stylesheet.href = new URL("motion.css?v=ice", prototypeUrl);
 
   background = game.createElement("div");
   background.className = "blobs";
@@ -44,7 +44,7 @@ function mountAnimation() {
     blob.dataset.layer = `Blobs-Anim-${number}`;
 
     const image = game.createElement("img");
-    image.src = new URL(`assets/${asset}`, prototypeUrl);
+    image.src = new URL(`assets/${asset}?v=ice`, prototypeUrl);
     image.alt = "";
     image.draggable = false;
     blob.append(image);
