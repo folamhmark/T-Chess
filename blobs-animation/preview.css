@@ -25,18 +25,73 @@ iframe {
   background: #e2efff;
 }
 
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: min(375px, 100% - 20px);
+  font-size: 13px;
+  font-weight: 550;
+}
+
+nav {
+  display: flex;
+  flex: 1;
+  padding: 3px;
+  border-radius: 20px;
+  background: #dce5f3;
+}
+
+nav a,
 .motion-control {
-  padding: 8px 14px;
-  border: 0;
-  border-radius: 100px;
-  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  border-radius: 20px;
   color: inherit;
   font: inherit;
-  font-size: 13px;
+}
+
+nav a {
+  flex: 1;
+  text-decoration: none;
+}
+
+nav a[aria-current] {
+  color: #235fae;
+  box-shadow: 0 1px 3px #29466b1c;
+  background: #fff;
+}
+
+.motion-control {
+  width: 90px;
+  gap: 7px;
+  border: 0;
+  background: #fff;
   cursor: pointer;
 }
 
-.motion-control:focus-visible {
+.motion-control[hidden] {
+  visibility: hidden;
+}
+
+.motion-control::before {
+  content: "";
+  width: 3px;
+  height: 11px;
+  border-inline: 3px solid currentColor;
+}
+
+.motion-control[data-action="play"]::before {
+  width: 10px;
+  height: 12px;
+  border: 0;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+:focus-visible {
   outline: 2px solid #245eab;
   outline-offset: 3px;
 }

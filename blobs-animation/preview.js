@@ -1,8 +1,32 @@
 const preview = document.querySelector("iframe");
 const motionControl = document.querySelector(".motion-control");
+const variants = document.querySelectorAll("nav [data-variant]");
 const prototypeUrl = new URL(".", window.location.href);
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+let variant = new URLSearchParams(location.search).get("variant") === "wave" ? "wave" : "glide";
 let background;
+
+function showVariant() {
+  for (const link of variants) {
+    if (link.dataset.variant === variant) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  }
+  if (background) background.dataset.variant = variant;
+}
+
+for (const link of variants) {
+  link.addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    variant = link.dataset.variant;
+    history.replaceState(null, "", link.href);
+    showVariant();
+  });
+}
+showVariant();
 
 function needsMotionOverride() {
   return motionPreference.matches && !background.hasAttribute("data-motion-override");
@@ -10,13 +34,12 @@ function needsMotionOverride() {
 
 function updateMotionControl() {
   if (!background || background.hidden) return;
-  if (needsMotionOverride()) {
-    motionControl.textContent = "Включить анимацию";
-    return;
-  }
-  motionControl.textContent = background.hasAttribute("data-paused")
-    ? "Продолжить анимацию"
-    : "Пауза анимации";
+  const paused = background.hasAttribute("data-paused");
+  const start = needsMotionOverride();
+  motionControl.dataset.action = start || paused ? "play" : "pause";
+  motionControl.textContent = start || paused ? "Пуск" : "Пауза";
+  const label = paused ? "Продолжить анимацию" : "Пауза анимации";
+  motionControl.setAttribute("aria-label", start ? "Включить анимацию" : label);
 }
 
 function mountAnimation() {
@@ -31,10 +54,11 @@ function mountAnimation() {
 
   const stylesheet = game.createElement("link");
   stylesheet.rel = "stylesheet";
-  stylesheet.href = new URL("motion.css?v=figma-sync", prototypeUrl);
+  stylesheet.href = new URL("motion.css?v=wave", prototypeUrl);
 
   background = game.createElement("div");
   background.className = "blobs";
+  background.dataset.variant = variant;
   background.hidden = true;
   background.setAttribute("aria-hidden", "true");
 

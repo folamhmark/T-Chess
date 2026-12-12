@@ -60,6 +60,72 @@
   50% { transform: translateY(var(--breathe-distance)) rotate(calc(-1 * var(--tilt))) scale(1.07); }
 }
 
+.blobs[data-variant="wave"] {
+  --bar-bottom: calc(var(--status-height) + 44px);
+  mask-image: linear-gradient(transparent var(--bar-bottom),
+    #000 calc(var(--bar-bottom) + 48px) 80%, transparent);
+}
+
+/* A quarter-cycle between the two axes keeps each turn on a continuous arc. */
+.blobs[data-variant="wave"] .blob {
+  --lift-phase: calc(var(--sweep-phase) - var(--glide-duration) / 4);
+  animation: wave-sweep var(--glide-duration) ease-in-out infinite,
+             wave-lift var(--glide-duration) ease-in-out infinite;
+  animation-delay: var(--sweep-phase), var(--lift-phase);
+}
+
+.blobs[data-variant="wave"] [data-layer="Blobs-Anim-1"] {
+  --sweep-from: 28px;
+  --sweep-to: -205px;
+  --sweep-phase: -1.05s;
+  --lift-from: -44px;
+  --lift-to: 56px;
+}
+
+.blobs[data-variant="wave"] [data-layer="Blobs-Anim-2"] {
+  z-index: 1;
+  --sweep-from: -96px;
+  --sweep-to: 158px;
+  --sweep-phase: -1.65s;
+  --lift-from: 32px;
+  --lift-to: 77px;
+}
+
+.blobs[data-variant="wave"] .blob img {
+  animation-name: wave-fold;
+}
+
+.blobs[data-variant="wave"] [data-layer="Blobs-Anim-1"] img {
+  mask-image: radial-gradient(ellipse 56% 50% at 50% 105%, transparent 75%, #000 105%);
+  filter: saturate(1.6) brightness(0.93);
+}
+
+.blobs[data-variant="wave"] [data-layer="Blobs-Anim-2"] img {
+  mask-image: radial-gradient(ellipse 48% 47% at 46% 0%, transparent 84%, #000 102% 119%, transparent 161%);
+  filter: drop-shadow(0 4px 10px #fff);
+}
+
+@media (max-width: 340px), (max-height: 744px) {
+  .blobs[data-variant="wave"] .blob {
+    margin-top: -56px;
+  }
+}
+
+@keyframes wave-sweep {
+  0%, 100% { translate: var(--sweep-from) 0; }
+  50% { translate: var(--sweep-to) 0; }
+}
+
+@keyframes wave-lift {
+  0%, 100% { transform: translateY(var(--lift-from)); }
+  50% { transform: translateY(var(--lift-to)); }
+}
+
+@keyframes wave-fold {
+  0%, 100% { transform: rotate(-32deg) scale(1.32, 0.73); }
+  50% { transform: rotate(28deg) scale(1.12, 1.03); }
+}
+
 .blobs[data-paused] .blob,
 .blobs[data-paused] .blob img {
   animation-play-state: paused;
