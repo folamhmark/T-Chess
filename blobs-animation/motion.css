@@ -125,7 +125,7 @@
   50% { transform: rotate(28deg) scale(1.12, 1.03); }
 }
 
-/* Each cloud travels one repeat, so the wind never stops or changes direction. */
+/* One repeat per pass. Overscan keeps the blur even at the screen edges. */
 .blobs:not([data-variant="clouds"]) .cloud,
 .blobs[data-variant="clouds"] .blob {
   display: none;
@@ -134,8 +134,8 @@
 .cloud {
   position: absolute;
   top: var(--altitude);
-  left: -12px;
-  width: calc(100% + var(--repeat) + 24px);
+  left: -96px;
+  width: calc(100% + var(--repeat) + 192px);
   background-repeat: repeat-x;
   background-size: var(--repeat) 100%;
   animation: cloud-drift var(--drift) linear infinite,
@@ -144,42 +144,42 @@
 }
 
 .cloud[data-depth="far"] {
-  --altitude: 196px;
-  --repeat: 270px;
-  --drift: 16s;
-  --phase: -4.7s;
-  --rise: 6s;
-  --lift-phase: -1s;
-  height: 64px;
-  background-image: url("assets/cloud-far.svg");
-  filter: blur(2px);
-  opacity: 0.6;
+  --altitude: 122px;
+  --repeat: 360px;
+  --drift: 64s;
+  --phase: -59s;
+  --rise: 18s;
+  --lift-phase: -16s;
+  height: 250px;
+  background-image: url("assets/cloud-far.svg?v=soft");
+  filter: blur(32px);
+  opacity: 0.65;
 }
 
 .cloud[data-depth="middle"] {
-  --altitude: 201px;
-  --repeat: 336px;
-  --drift: 11.6s;
-  --phase: -1.6s;
-  --rise: 4.6s;
-  --lift-phase: -2.3s;
-  height: 92px;
-  background-image: url("assets/cloud-middle.svg");
-  filter: blur(1.5px);
+  --altitude: 111px;
+  --repeat: 386px;
+  --drift: 40s;
+  --phase: -14.6s;
+  --rise: 13.8s;
+  --lift-phase: -20s;
+  height: 226px;
+  background-image: url("assets/cloud-middle.svg?v=soft");
+  filter: blur(24px);
   opacity: 0.88;
 }
 
 .cloud[data-depth="near"] {
-  --altitude: 229px;
+  --altitude: 163px;
   --repeat: 396px;
-  --drift: 8.4s;
-  --phase: -6.3s;
-  --rise: 3.4s;
-  --lift-phase: -4s;
-  height: 120px;
-  background-image: url("assets/cloud-near.svg");
-  filter: blur(1px);
-  opacity: 0.91;
+  --drift: 25.2s;
+  --phase: -0.9s;
+  --rise: 10.2s;
+  --lift-phase: -4.6s;
+  height: 214px;
+  background-image: url("assets/cloud-near.svg?v=soft");
+  filter: blur(21px);
+  opacity: 0.82;
 }
 
 @media (max-width: 340px), (max-height: 744px) {
@@ -191,8 +191,8 @@
 }
 
 @keyframes cloud-rise {
-  from { transform: translateY(-5px) scaleY(1.05); }
-  to { transform: translateY(5px) scaleY(0.95); }
+  from { transform: translateY(-12px) scaleY(1.07); }
+  to { transform: translateY(12px) scaleY(0.93); }
 }
 
 .blobs[data-paused] :is(.blob, .cloud),

@@ -1,15 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="396" height="120" viewBox="0 0 396 120">
-  <defs>
-    <linearGradient id="light" x2="0" y2="1">
-      <stop offset=".28" stop-color="#fff"/>
-      <stop offset="1" stop-color="#d0e8ff"/>
-    </linearGradient>
-    <linearGradient id="shade" x2="0" y2="1">
-      <stop stop-color="#d6eaff"/>
-      <stop offset="1" stop-color="#adceff"/>
-    </linearGradient>
-  </defs>
-  <path fill="url(#light)" d="M25 90Q32 78 52 79Q57 54 92 59C93 39 109 27 129 32C152 -2 206 13 209 58C222 55 233 63 237 73Q266 66 284 92Q248 101 148 102Q50 102 25 90Z"/>
-  <path fill="url(#shade)" d="M25 90Q41 86 65 87Q75 75 95 78C107 63 128 65 138 73C151 52 186 52 198 76Q229 67 243 86Q270 84 284 92Q248 101 148 102Q50 102 25 90Z"/>
-  <path fill="#e7f5ff" d="M114 66Q121 60 134 63Q139 45 158 45Q137 55 140 70Q129 64 114 66Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="396" height="214" viewBox="0 0 396 214">
+  <path fill="#F6FBFF" d="M66 74C102 13 197 49 220 79C249 116 317 83 337 133C353 180 254 192 210 163C151 125 36 154 66 74Z"/>
 </svg>
