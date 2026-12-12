@@ -101,8 +101,8 @@
 }
 
 .blobs[data-variant="wave"] [data-layer="Blobs-Anim-2"] img {
-  mask-image: radial-gradient(ellipse 48% 47% at 46% 0%, transparent 84%, #000 102% 119%, transparent 161%);
-  filter: drop-shadow(0 4px 10px #fff);
+  mask-image: radial-gradient(ellipse 48% 47% at 46% 0%, transparent 79%, #000 99% 124%, transparent 166%);
+  filter: drop-shadow(0 4px 10px #fff) drop-shadow(0 0 0 rgb(255 255 255 / 73%));
 }
 
 @media (max-width: 340px), (max-height: 744px) {
