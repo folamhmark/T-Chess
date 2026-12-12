@@ -54,7 +54,7 @@ function mountAnimation() {
 
   const stylesheet = game.createElement("link");
   stylesheet.rel = "stylesheet";
-  stylesheet.href = new URL("motion.css?v=wave-white", prototypeUrl);
+  stylesheet.href = new URL("motion.css?v=glide-white", prototypeUrl);
 
   background = game.createElement("div");
   background.className = "blobs";
