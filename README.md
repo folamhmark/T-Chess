@@ -34,7 +34,7 @@ T-Chess Prototype
 
 ## Анимация фона
 
-Два варианта движения пятен из Figma на экране «Игра». Переключатель над экраном позволяет сравнить их без перезагрузки.
+Три варианта анимации фона на экране «Игра». Переключатель над экраном позволяет сравнить их без перезагрузки.
 
-- [Скольжение](https://folamhmark.github.io/T-Chess/blobs-animation/?variant=glide) · [Волна](https://folamhmark.github.io/T-Chess/blobs-animation/?variant=wave)
+- [Скольжение](https://folamhmark.github.io/T-Chess/blobs-animation/?variant=glide) · [Волна](https://folamhmark.github.io/T-Chess/blobs-animation/?variant=wave) · [Облака](https://folamhmark.github.io/T-Chess/blobs-animation/?variant=clouds)
 - [Исходники и настройки движения](blobs-animation/)

@@ -3,7 +3,9 @@ const motionControl = document.querySelector(".motion-control");
 const variants = document.querySelectorAll("nav [data-variant]");
 const prototypeUrl = new URL(".", window.location.href);
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-let variant = new URLSearchParams(location.search).get("variant") === "wave" ? "wave" : "glide";
+const requestedVariant = new URLSearchParams(location.search).get("variant");
+let variant = Array.from(variants).some(link => link.dataset.variant === requestedVariant)
+  ? requestedVariant : "glide";
 let background;
 
 function showVariant() {
@@ -54,7 +56,7 @@ function mountAnimation() {
 
   const stylesheet = game.createElement("link");
   stylesheet.rel = "stylesheet";
-  stylesheet.href = new URL("motion.css?v=glide-white", prototypeUrl);
+  stylesheet.href = new URL("motion.css?v=clouds", prototypeUrl);
 
   background = game.createElement("div");
   background.className = "blobs";
@@ -73,6 +75,13 @@ function mountAnimation() {
     image.draggable = false;
     blob.append(image);
     background.append(blob);
+  }
+
+  for (const depth of ["far", "middle", "near"]) {
+    const cloud = game.createElement("div");
+    cloud.className = "cloud";
+    cloud.dataset.depth = depth;
+    background.append(cloud);
   }
 
   const mountedBackground = background;

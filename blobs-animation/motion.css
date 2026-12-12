@@ -125,13 +125,83 @@
   50% { transform: rotate(28deg) scale(1.12, 1.03); }
 }
 
-.blobs[data-paused] .blob,
+/* Each cloud travels one repeat, so the wind never stops or changes direction. */
+.blobs:not([data-variant="clouds"]) .cloud,
+.blobs[data-variant="clouds"] .blob {
+  display: none;
+}
+
+.cloud {
+  position: absolute;
+  top: var(--altitude);
+  left: -12px;
+  width: calc(100% + var(--repeat) + 24px);
+  background-repeat: repeat-x;
+  background-size: var(--repeat) 100%;
+  animation: cloud-drift var(--drift) linear infinite,
+             cloud-rise var(--rise) ease-in-out infinite alternate;
+  animation-delay: var(--phase), var(--lift-phase);
+}
+
+.cloud[data-depth="far"] {
+  --altitude: 196px;
+  --repeat: 270px;
+  --drift: 16s;
+  --phase: -4.7s;
+  --rise: 6s;
+  --lift-phase: -1s;
+  height: 64px;
+  background-image: url("assets/cloud-far.svg");
+  filter: blur(2px);
+  opacity: 0.6;
+}
+
+.cloud[data-depth="middle"] {
+  --altitude: 201px;
+  --repeat: 336px;
+  --drift: 11.6s;
+  --phase: -1.6s;
+  --rise: 4.6s;
+  --lift-phase: -2.3s;
+  height: 92px;
+  background-image: url("assets/cloud-middle.svg");
+  filter: blur(1.5px);
+  opacity: 0.88;
+}
+
+.cloud[data-depth="near"] {
+  --altitude: 229px;
+  --repeat: 396px;
+  --drift: 8.4s;
+  --phase: -6.3s;
+  --rise: 3.4s;
+  --lift-phase: -4s;
+  height: 120px;
+  background-image: url("assets/cloud-near.svg");
+  filter: blur(1px);
+  opacity: 0.91;
+}
+
+@media (max-width: 340px), (max-height: 744px) {
+  .cloud { margin-top: -56px; }
+}
+
+@keyframes cloud-drift {
+  to { translate: calc(-1 * var(--repeat)) 0; }
+}
+
+@keyframes cloud-rise {
+  from { transform: translateY(-5px) scaleY(1.05); }
+  to { transform: translateY(5px) scaleY(0.95); }
+}
+
+.blobs[data-paused] :is(.blob, .cloud),
 .blobs[data-paused] .blob img {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .blobs:not([data-motion-override]) .blob,
+  .blobs:not([data-motion-override]) :is(.blob, .cloud),
   .blobs:not([data-motion-override]) .blob img {
     animation: none;
   }

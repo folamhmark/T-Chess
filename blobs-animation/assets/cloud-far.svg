@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="270" height="64" viewBox="0 0 270 64">
+  <defs>
+    <linearGradient id="haze" x2="0" y2="1">
+      <stop stop-color="#f8fcff"/>
+      <stop offset="1" stop-color="#d0e7ff"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#haze)" d="M22 44Q22 38 36 38Q39 28 57 30C60 21 68 18 78 21C89 2 118 9 120 30Q139 24 147 36Q165 35 170 43Q154 48 109 48H55Z"/>
+  <path fill="#d4eaff" d="M171 50Q194 39 212 46Q228 44 235 49Q204 53 171 50Z"/>
+</svg>

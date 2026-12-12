@@ -54,7 +54,8 @@ nav a,
 }
 
 nav a {
-  flex: 1;
+  flex: 1 auto;
+  padding-inline: 8px;
   text-decoration: none;
 }
 
@@ -65,7 +66,7 @@ nav a[aria-current] {
 }
 
 .motion-control {
-  width: 90px;
+  width: 80px;
   gap: 7px;
   border: 0;
   background: #fff;
@@ -99,6 +100,14 @@ nav a[aria-current] {
 @media (max-width: 430px) {
   main {
     padding-top: 8px;
+  }
+}
+
+@media (max-width: 359px) {
+  .motion-control {
+    flex: 0 0 40px;
+    font-size: 0;
+    gap: 0;
   }
 }
 
