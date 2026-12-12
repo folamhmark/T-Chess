@@ -138,9 +138,11 @@
   width: calc(100% + var(--repeat) + 192px);
   background-repeat: repeat-x;
   background-size: var(--repeat) 100%;
+  opacity: var(--peak-opacity);
   animation: cloud-drift var(--drift) linear infinite,
-             cloud-rise var(--rise) ease-in-out infinite alternate;
-  animation-delay: var(--phase), var(--lift-phase);
+             cloud-rise var(--rise) ease-in-out infinite alternate,
+             cloud-fade 20s ease-in-out infinite backwards;
+  animation-delay: var(--phase), var(--lift-phase), var(--fade-delay);
 }
 
 .cloud[data-depth="far"] {
@@ -153,7 +155,8 @@
   height: 250px;
   background-image: url("assets/cloud-far.svg?v=soft");
   filter: blur(32px);
-  opacity: 0.65;
+  --peak-opacity: 0.65;
+  --fade-delay: 1.3s;
 }
 
 .cloud[data-depth="middle"] {
@@ -166,7 +169,8 @@
   height: 226px;
   background-image: url("assets/cloud-middle.svg?v=soft");
   filter: blur(24px);
-  opacity: 0.88;
+  --peak-opacity: 0.88;
+  --fade-delay: 1s;
 }
 
 .cloud[data-depth="near"] {
@@ -179,7 +183,8 @@
   height: 214px;
   background-image: url("assets/cloud-near.svg?v=soft");
   filter: blur(21px);
-  opacity: 0.82;
+  --peak-opacity: 0.82;
+  --fade-delay: 1.6s;
 }
 
 @media (max-width: 340px), (max-height: 744px) {
@@ -193,6 +198,12 @@
 @keyframes cloud-rise {
   from { transform: translateY(-12px) scaleY(1.07); }
   to { transform: translateY(12px) scaleY(0.93); }
+}
+
+/* Keep the drift running while the layers fade out and back in. */
+@keyframes cloud-fade {
+  0%, 90%, 100% { opacity: 0; }
+  15%, 70% { opacity: var(--peak-opacity); }
 }
 
 .blobs[data-paused] :is(.blob, .cloud),
