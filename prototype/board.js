@@ -5,7 +5,8 @@ export const picture = (color, type) => `<img draggable="false" alt="" src="asse
 const cols = 'abcdefgh';
 const rank = (s) => Number(s[1]);
 const file = (s) => cols.indexOf(s[0]);
-const away = (a, b, side) => (a - b) * 100 * side + '%';
+const livePiece = (cell) => cell.querySelector('.piece:not(.ghost)');
+const pose = (x, y, scale = 1) => `translate(${x}%,${y}%) scale(${scale})`;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 export const duration = (n) => (reduced.matches ? 0 : n / Number(document.body.dataset.rate || 1));
 export function animate(el, frames, ms, options = {}) {
@@ -60,15 +61,14 @@ export class Board {
       c.classList.toggle('danger', danger);
       c.classList.toggle('recent', last?.to === s || last?.from === s);
       c.classList.toggle('occupied', !!p);
+      const id = p ? p.color + p.type : '';
+      if (c.dataset.piece === id) continue;
       c.setAttribute(
         'aria-label',
         s + (p ? ', ' + pieceNames[p.type] + (p.color === 'b' ? ', чёрные' : ', белые') : ''),
       );
-      const id = p ? p.color + p.type : '';
-      if (c.dataset.piece !== id) {
-        c.innerHTML = p ? `<span class="piece">${picture(p.color, p.type)}</span>` : '';
-        c.dataset.piece = id;
-      }
+      c.innerHTML = p ? `<span class="piece">${picture(p.color, p.type)}</span>` : '';
+      c.dataset.piece = id;
     }
   }
 
@@ -79,7 +79,9 @@ export class Board {
       this.drag.piece.style.transform = '';
       this.drag = null;
     }
-    for (const c of Object.values(this.cells)) {
+    for (const c of this.el.querySelectorAll(
+      '.chosen,.target,.take,.forbidden,.dragging,.over,.hinted,.goal',
+    )) {
       c.classList.remove('chosen', 'target', 'take', 'forbidden', 'dragging', 'over', 'hinted', 'goal');
       c.setAttribute('aria-pressed', 'false');
     }
@@ -95,13 +97,14 @@ export class Board {
     c.classList.add('chosen');
     c.setAttribute('aria-pressed', 'true');
     animate(
-      c.firstElementChild,
+      livePiece(c),
       [
         { transform: 'scale(1)' },
         { transform: 'translateY(-7%) scale(1.13)' },
         { transform: 'translateY(-4%) scale(1.06)' },
       ],
       180,
+      { easing: 'cubic-bezier(.25,.42,.3,1)' },
     );
     if (piece.type === 'k') {
       for (const dst of SQUARES) {
@@ -127,8 +130,17 @@ export class Board {
   choose(s, dragged = false) {
     const move = this.moves.find((m) => m.to === s);
     if (move) {
+      // Start at the last displayed position, even on a quick tap or off-centre drop.
+      const piece = livePiece(this.cells[move.from]).getBoundingClientRect();
+      const dest = this.cells[s].getBoundingClientRect();
+      const release = {
+        x: ((piece.x - dest.x + (piece.width - dest.width) / 2) * 100) / dest.width,
+        y: ((piece.y - dest.y + (piece.height - dest.height) / 2) * 100) / dest.height,
+        scale: piece.width / dest.width,
+        dragged,
+      };
       this.clear();
-      this.onMove(move, dragged);
+      this.onMove(move, release);
     } else if (this.selected === s) this.clear();
     else if (this.game.get(s)?.color === this.game.turn()) this.select(s);
     else {
@@ -150,7 +162,7 @@ export class Board {
     const selected = this.selected === s && !c.classList.contains('hinted');
     this.select(s);
     this.el.setPointerCapture(e.pointerId);
-    this.drag = { piece: c.firstElementChild, c, x: e.clientX, y: e.clientY, id: e.pointerId, selected };
+    this.drag = { piece: livePiece(c), c, x: e.clientX, y: e.clientY, id: e.pointerId, selected };
   }
 
   move(e) {
@@ -164,22 +176,22 @@ export class Board {
       d.piece.getAnimations().forEach((a) => a.cancel());
       d.c.classList.add('dragging');
     }
-    const width = d.c.getBoundingClientRect().width;
+    const width = (d.width ??= d.c.getBoundingClientRect().width);
     d.piece.style.transform = `translate(${(dx * 100) / width}%,${(dy * 100) / width}%) scale(1.19)`;
-    d.hover?.classList.remove('over');
-    d.hover = document.elementFromPoint(e.clientX, e.clientY)?.closest('.cell');
-    if (d.hover !== d.c) d.hover?.classList.add('over');
+    const hover = document.elementFromPoint(e.clientX, e.clientY)?.closest('.cell');
+    if (hover !== d.hover) {
+      d.hover?.classList.remove('over');
+      d.hover = hover;
+      if (hover !== d.c) hover?.classList.add('over');
+    }
   }
 
   up(e) {
     const d = this.drag;
     if (!d || d.id !== e.pointerId) return;
-    this.drag = null;
-    d.piece.style.transform = '';
-    d.c.classList.remove('dragging');
-    d.hover?.classList.remove('over');
     if (!this.canMove()) return this.clear();
     if (!d.active) {
+      this.drag = null;
       if (d.selected) this.clear();
       return;
     }
@@ -199,49 +211,51 @@ export class Board {
     );
   }
 
-  animateMove(move, dragged = false, backwards = false, last = move) {
+  animateMove(move, release = null, backwards = false, last = move) {
     const { from, to, promotion, flags } = move;
-    const leap = !dragged && move.piece === 'n';
-    const ms = dragged ? 105 : leap ? 285 : 230;
+    const leap = !release?.dragged && move.piece === 'n';
+    const ms = release?.dragged ? 125 : leap ? 300 : 250;
     const taken = flags.includes('e') ? to[0] + from[1] : to;
-    const ghost = !backwards && move.captured ? this.cells[taken].firstElementChild?.cloneNode(true) : null;
+    const ghost = !backwards && move.captured ? livePiece(this.cells[taken])?.cloneNode(true) : null;
     this.render(last);
-    const glide = (a, b, king = false) => {
+    const glide = (a, b, main = false) => {
       if (backwards) [a, b] = [b, a];
-      const piece = this.cells[b].firstElementChild;
+      const piece = livePiece(this.cells[b]);
       if (!piece) return;
-      const side = this.reverse ? -1 : 1;
-      const x = away(file(a), file(b), side),
-        y = away(rank(b), rank(a), side);
-      const start = dragged ? 'scale(1.15)' : `translate(${x},${y}) scale(1)`;
+      const side = this.reverse ? -100 : 100;
+      const { x, y, scale } =
+        main && release
+          ? release
+          : {
+              x: (file(a) - file(b)) * side,
+              y: (rank(b) - rank(a)) * side,
+              scale: 1,
+            };
       piece.getAnimations().forEach((a) => a.cancel());
-      // The knight clears the middle of its path. Other pieces glide on a
-      // straight line, with the rook just behind the king during castling.
-      const rise = leap
-        ? [
-            {
-              transform: `translate(${parseFloat(x) * 0.48}%, ${parseFloat(y) * 0.48 - 28}%) scale(1.16)`,
-              zIndex: 6,
-              offset: 0.39,
-              easing: 'cubic-bezier(.28,.2,.3,1)',
-            },
-          ]
-        : [];
-      const animation = animate(
-        piece,
-        [
-          {
-            transform: start,
-            zIndex: king ? 6 : 5,
-            easing: leap ? 'ease-out' : 'cubic-bezier(.22,.65,.25,1)',
-          },
-          ...rise,
-          { transform: 'scale(1.055,.95)', zIndex: 5, offset: 0.78 },
-          { transform: 'scale(1)', zIndex: 4 },
-        ],
-        ms,
-        { easing: 'linear', delay: king ? 0 : duration(45), fill: 'backwards' },
-      );
+      const layer = main ? 'moving' : 'rook-shift';
+      piece.classList.add(layer);
+      // Keep the glide on the compositor. Sample a shallow arc for the knight
+      // so it clears its neighbours and changes direction gradually at the top.
+      const frames = [{ transform: pose(x, y, scale) }];
+      if (leap) {
+        for (let i = 1; i < 8; i++) {
+          const t = i / 8;
+          const lift = 4 * t * (1 - t);
+          frames.push({
+            transform: pose(x * (1 - t), y * (1 - t) - 24 * lift, scale * (1 - t) + t + 0.1 * lift),
+            offset: t * 0.88,
+          });
+        }
+      }
+      frames.push({ transform: pose(0, 0, '1.025,.98'), offset: 0.88 }, { transform: pose(0, 0) });
+      const animation = animate(piece, frames, ms, {
+        easing: 'cubic-bezier(.27,.12,.32,1)',
+        delay: main ? 0 : duration(38),
+        fill: 'backwards',
+      });
+      const reset = () => piece.classList.remove(layer);
+      if (animation) animation.finished.then(reset, reset);
+      else reset();
       if (promotion && !backwards) {
         const promoted = piece.firstElementChild;
         const pawn = new Image();
@@ -264,22 +278,26 @@ export class Board {
     if (flags.includes('k')) glide('h' + from[1], 'f' + from[1]);
     if (flags.includes('q')) glide('a' + from[1], 'd' + from[1]);
     if (ghost) {
-      ghost.classList.add('ghost');
+      ghost.className = 'piece ghost';
       this.cells[taken].append(ghost);
       const vanish = animate(
         ghost,
         [
-          { transform: 'scale(1)' },
-          { transform: 'scale(1.12)', offset: 0.28 },
-          { transform: 'scale(.16) rotate(13deg)', opacity: 0 },
+          { transform: 'scale(1)', opacity: 1 },
+          { transform: 'scale(.93)', opacity: 0.84, offset: 0.32 },
+          { transform: 'scale(.58)', opacity: 0 },
         ],
-        205,
-        { delay: duration(ms * 0.42), fill: 'forwards' },
+        225,
+        {
+          delay: duration(release?.dragged ? 0 : ms * 0.33),
+          easing: 'cubic-bezier(.35,0,.4,1)',
+          fill: 'forwards',
+        },
       );
       if (vanish) vanish.finished.catch(() => {}).then(() => ghost.remove());
       else ghost.remove();
     }
-    if (!backwards && (move.captured || promotion)) this.burst(this.cells[to], ms * 0.72);
+    if (!backwards && (move.captured || promotion)) this.burst(this.cells[to], ms * 0.62);
     if (!backwards && move.san.endsWith('#')) {
       this.burst(this.cells[to], ms + 160);
       animate(
@@ -301,11 +319,11 @@ export class Board {
 
   burst(cell, wait) {
     if (!duration(1)) return;
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 7; i++) {
       const dot = document.createElement('i');
-      const a = (i / 9) * 2 * Math.PI;
+      const a = (i / 7) * 2 * Math.PI;
       cell.append(dot);
-      const end = `translate(${Math.cos(a) * 680}%,${Math.sin(a) * 680}%) scale(.3)`;
+      const end = `translate(${Math.cos(a) * 565}%,${Math.sin(a) * 565}%) scale(.3)`;
       animate(
         dot,
         [

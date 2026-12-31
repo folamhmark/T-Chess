@@ -1,0 +1,201 @@
+.titles {
+  background: var(--bg);
+  color: #202124;
+}
+.homehead strong {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  font:
+    700 17px/22px Inter,
+    sans-serif;
+  letter-spacing: -0.4px;
+}
+.collection {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 6px 16px 8px;
+  font-family: Inter, sans-serif;
+}
+.collection section {
+  border-radius: 22px;
+  background: #fff;
+  padding: 16px 8px;
+}
+.collection section + section {
+  margin-top: 12px;
+}
+.collection .row {
+  margin: 0 10px 13px;
+}
+.collection h2 {
+  font:
+    700 18px/22px Inter,
+    sans-serif;
+  letter-spacing: -0.38px;
+}
+.collection .row b {
+  text-align: center;
+  font-size: 13px;
+  line-height: 23px;
+  min-width: 33px;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: #eff1f4;
+  font-weight: 600;
+}
+.collection section:first-child .row b {
+  background: var(--yellow);
+}
+.badges {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  row-gap: 12px;
+}
+.badges button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  border-radius: 14px;
+  letter-spacing: -0.16px;
+  padding-bottom: 0;
+}
+.badges button b {
+  margin: 6px 0 3px;
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 15px;
+}
+.badges b + span {
+  color: #68717d;
+  font-size: 11px;
+  line-height: 14px;
+}
+.meter {
+  display: block;
+  background: #e7ecf2;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.meter i {
+  background: #24bd89;
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.badges .meter {
+  position: absolute;
+  width: 35px;
+  height: 3px;
+  bottom: -7px;
+}
+.medal {
+  --dark: color-mix(in srgb, var(--metal) 55%, #1e2544);
+  --light: color-mix(in srgb, var(--metal) 29%, white);
+  --mid: color-mix(in srgb, var(--metal) 75%, #2b334f);
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  transition: scale 0.22s;
+}
+.medal.big {
+  width: 80px;
+  height: 80px;
+  --dark: color-mix(in srgb, var(--metal) 37%, #7d3711);
+  --mid: color-mix(in srgb, var(--metal) 58%, #cd6816);
+}
+.medal.earned {
+  --mid: color-mix(in srgb, var(--metal) 76%, #202238);
+  --dark: color-mix(in srgb, var(--metal) 40%, #101630);
+}
+.medal img,
+.medal svg {
+  grid-area: 1/1;
+  display: block;
+  height: 97%;
+  width: 87%;
+}
+.medal svg {
+  overflow: visible;
+  filter: drop-shadow(0 1px 0 var(--mid)) drop-shadow(0 2px 2px #1f3b5f21);
+}
+.medal:not(.earned) svg {
+  opacity: 0.85;
+}
+.medal i {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  bottom: 3%;
+  right: 3%;
+  width: 26%;
+  height: 26%;
+  background: #15b67c;
+  box-shadow: 0 0 0 2px white;
+  border-radius: 50%;
+  color: white;
+  font:
+    bold 12px/1 Inter,
+    sans-serif;
+}
+@media (hover: hover) {
+  .badges button:hover .medal {
+    scale: 1.06;
+  }
+}
+.medal-detail {
+  text-align: center;
+  padding: 0 6px;
+}
+.medal-detail .medal {
+  width: 118px;
+  height: 118px;
+  margin: 0 auto 18px;
+}
+.medal-detail .medal i {
+  font-size: 20px;
+}
+.medal-detail .medal + span,
+.medal-detail small {
+  color: #68717d;
+  font-size: 13px;
+}
+.medal-detail h2 {
+  margin-top: 6px;
+  font-size: 26px;
+  line-height: 31px;
+  letter-spacing: -0.6px;
+  justify-content: center;
+}
+.medal-detail p {
+  line-height: 21px;
+}
+.medal-detail .row {
+  margin: 20px 0 8px;
+  gap: 16px;
+}
+.medal-detail .meter {
+  flex: 1;
+  height: 8px;
+}
+@container phone (max-width: 358px) {
+  .collection {
+    padding-inline: 8px;
+  }
+  .collection section {
+    padding-inline: 4px;
+  }
+  .badges button b {
+    font-size: 11px;
+  }
+  .badges b + span {
+    font-size: 10px;
+  }
+}

@@ -13,7 +13,15 @@ export const tabs = (active) =>
   `<nav class="tabs">${['Игра', 'Титулы', 'Профиль']
     .map((name, i) => {
       const id = ['home', 'titles', 'profile'][i];
-      return `<button data-go="${id}" aria-pressed="${id === active}">${img((i ? id : 'play') + '.svg')}${name}</button>`;
+      const icon =
+        i === 0
+          ? active === 'home'
+            ? 'play'
+            : 'play-muted'
+          : i === 1 && active === 'titles'
+            ? 'titles-active'
+            : id;
+      return `<button data-go="${id}" aria-pressed="${id === active}">${img(icon + '.svg')}${name}</button>`;
     })
     .join('')}</nav><i class="indicator"></i>`;
 let dispose, cancelSheet, replay;
@@ -115,7 +123,7 @@ export function controls(groups, actions) {
     if (e.key === 'Escape') {
       if (modal.firstChild) cancelSheet?.();
       else if ($('#show').hidden === false) $('#show').click();
-      else if (!screen.querySelector('.chosen')) screen.querySelector('.back')?.click();
+      else if (!screen.querySelector('.chosen')) screen.querySelector('[data-go=back]')?.click();
     }
   });
 }

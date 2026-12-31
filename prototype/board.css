@@ -22,67 +22,72 @@
   transform: none;
 }
 .cell.light {
-  background: #edf4ff;
+  background: #edf3ff;
 }
 .cell.dark {
-  background: #c0d6f5;
+  background: #bfd5f5;
   box-shadow: inset 0.534px 0.534px 3.737px #586b9866;
 }
-.cell::after,
+/* Opaque last-move squares keep the same colour on both backgrounds. */
+.cell.recent {
+  background: #ffe47a;
+  box-shadow: inset 0 1px 5px 1px rgb(233 188 69 / 25%);
+}
 .cell::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-}
-.cell::before {
-  transition: background 0.12s;
-}
-.cell.recent::before {
-  background: #7b61ff3d;
-}
-.cell.chosen::before {
-  background: #7b61ff80;
+  transition: background-color calc(0.115s * var(--factor)) ease-out;
 }
 .cell:is(.chosen, .occupied) {
   cursor: grab;
 }
-.cell.target::after,
-.cell.take::after {
-  border-radius: 50%;
-  inset: 33.33%;
-  background: #7b61ff80;
-  animation: mark 0.16s ease-out;
+.cell.target::before {
+  background-color: #1c498a55;
 }
-.cell.take::after {
-  inset: 1%;
-  border: 3px solid #7b61ff9e;
-  background: transparent;
+.cell.take::before {
+  background-color: #19498080;
+  box-shadow: inset 0 0 0 2px #123e75;
 }
-.cell.forbidden::after {
+/* A legal target on a yellow square stays blue while choosing a move. */
+.cell.recent.target::before {
+  background-color: #9ebae0;
+}
+.cell.recent.take::before {
+  background-color: #648ab8;
+}
+.cell.forbidden::before {
   content: '×';
   font:
     650 24px/1 'Inter',
     sans-serif;
   display: grid;
   place-items: center;
-  color: #7b61ff80;
+  color: #23497899;
 }
 .cell.danger::before {
   background: radial-gradient(#ff757a, #ff9090c4);
   animation: danger 0.52s ease-out 2;
 }
+.cell.chosen::before {
+  background: #204a80;
+}
 .cell:is(.goal, .hinted)::before {
-  box-shadow: inset 0 0 0 3px #ffc400;
-  background: #ffdf4180;
+  background: #2b5790;
+  box-shadow: inset 0 0 0 2px #123e75;
   animation: danger 1.15s ease infinite;
 }
-.cell.goal::after {
-  background: #ffd000;
+.cell:is(.target, .take).over::before {
+  background: #244e86;
+  box-shadow: inset 0 0 0 2px #0f366a;
 }
-.cell.over::after {
-  outline: 2px solid #8261f8;
+.cell:is(.chosen, .take, .goal, .over) .piece img {
+  filter: drop-shadow(0 1px 1px #eaf5ff85);
+}
+.cell:is(.target, .take) {
+  cursor: pointer;
 }
 .cell:focus-visible {
   z-index: 6;
@@ -100,6 +105,12 @@
   height: auto;
   grid-area: 1/1;
   pointer-events: none;
+}
+.piece.moving {
+  z-index: 5;
+}
+.piece.rook-shift {
+  z-index: 4;
 }
 .cell.chosen .piece {
   transform: translateY(-4%) scale(1.06);
@@ -127,12 +138,6 @@
 }
 .cell i:nth-of-type(even) {
   background: #ffde32;
-}
-@keyframes mark {
-  from {
-    scale: 0.45;
-    opacity: 0.5;
-  }
 }
 @keyframes danger {
   50% {

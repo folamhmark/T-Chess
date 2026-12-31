@@ -46,8 +46,31 @@ try {
   await checkAssets();
   assert.equal(await page.title(), '2.0');
   await admin('local');
+  const paint = (square, pseudo) =>
+    sq(square).evaluate((el, ps) => {
+      const css = getComputedStyle(el, ps);
+      return {
+        background: css.backgroundColor,
+        shadow: css.boxShadow,
+        width: css.width,
+        radius: css.borderRadius,
+      };
+    }, pseudo);
+  assert.equal((await paint('a8')).background, 'rgb(237, 243, 255)');
+  assert.equal((await paint('a7')).background, 'rgb(191, 213, 245)');
+  await sq('e2').click();
+  assert.equal((await paint('e2', '::before')).background, 'rgb(32, 74, 128)');
+  const target = await paint('e4', '::before');
+  assert.equal(target.width, (await paint('e4')).width);
+  assert.equal(target.radius, (await paint('e4')).radius);
+  assert.equal(target.background, 'rgba(28, 73, 138, 0.333)');
+  await sq('e2').click();
   await sq('e2').dragTo(sq('e4'), { steps: 6 });
   assert.equal(await piece('e4'), 'wp');
+  const source = await paint('e2');
+  assert.equal(source.background, 'rgb(255, 228, 122)');
+  assert.match(source.shadow, /rgba\(233, 188, 69, 0.25\)/);
+  assert.deepEqual(await paint('e4'), source);
   await move('e7e5');
   await tap('undo');
   assert.equal(await piece('e7'), 'bp');
@@ -59,11 +82,23 @@ try {
   await end();
   assert.equal((await stats()).games, 1);
   console.log('Passed drag, undo/redo and local checkmate');
-  await tap('pick');
+  await tap('titles');
+  assert.equal(await screen.locator('.badges button').count(), 13);
+  assert.equal(await screen.locator('.medal.earned').count(), 1);
+  assert.equal(await screen.locator('[data-go="games"] .earned').count(), 1);
+  await tap('blitz');
+  await modal('ok');
+  assert.match(await screen.locator('.time-choice').innerText(), /Блиц/);
+  await tap('clock');
+  await modal('t15');
+  assert.match(await screen.locator('.time-choice').innerText(), /Рапид/);
+  await tap('clock');
+  await modal('t5');
   await screen.locator('.segments button').last().click();
   await screen.locator('.dots button').last().click();
   await screen.locator('.ticket.center').click();
   await page.waitForSelector('.cell.recent');
+  assert.match(await screen.locator('.timer').innerText(), /0[45]:/);
   assert.equal(await screen.locator('.cell').first().getAttribute('data-square'), 'h1');
   await move('e7e5');
   await page.waitForFunction(() => document.querySelector('.caption').textContent.includes('чёрных'));
@@ -72,6 +107,8 @@ try {
   await modal('next');
   await end();
   assert.equal((await stats()).games, 2);
+  assert.equal((await stats()).blitz, 1);
+  assert.equal((await stats()).run, 0);
   assert.equal((await stats()).best, 1);
   console.log('Passed side choice, bot moves, surrender and streak');
   await tap('map');
@@ -109,6 +146,23 @@ try {
   console.log('Passed 5 daily exercises with reload and three activities on one day');
   await tap('titles');
   await checkAssets();
+  assert.deepEqual(
+    await screen
+      .locator('.badges .meter')
+      .evaluateAll((bars) => bars.map((el) => el.parentElement.dataset.go)),
+    ['gameDays', 'blitz', 'stacks', 'lessons', 'checks'],
+  );
+  await tap('stacks');
+  assert.match(await screen.locator('.medal-detail').textContent(), /1 из 3/);
+  await modal('cancel');
+  await admin('showcase');
+  assert.equal(await screen.locator('.medal.earned').count(), 13);
+  await tap('fast');
+  assert.match(await screen.locator('.medal-detail').textContent(), /Октябрь 2025/);
+  await modal('ok');
+  assert.deepEqual(await stats(), after);
+  await tap('titles');
+  assert.equal(await screen.locator('.medal.earned').count(), 1);
   await tap('profile');
   await checkAssets();
   for (const key of [
@@ -144,6 +198,50 @@ try {
   assert.deepEqual(await stats(), after);
   await page.locator('#hide').click();
   await page.locator('#show').click();
+  // Examine the actual Web Animations curves at 60 Hz. Advancing currentTime
+  // explicitly keeps this independent of the test runner's frame budget.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await admin('local');
+  await move('e2e4');
+  await move('d7d5');
+  await sq('e4').click();
+  assert.equal(await sq('d5').evaluate((c) => c.classList.contains('take')), true);
+  const sampled = await sq('d5').evaluate((target) => {
+    target.click();
+    function sample(selector) {
+      const piece = target.querySelector(selector);
+      const animation = piece.getAnimations()[0];
+      animation.pause();
+      const { delay, duration } = animation.effect.getTiming();
+      const values = [];
+      for (let ms = 0; ms < duration; ms += 1000 / 60) {
+        animation.currentTime = delay + ms;
+        const css = getComputedStyle(piece);
+        const matrix = new DOMMatrixReadOnly(css.transform);
+        values.push({
+          distance: Math.hypot(matrix.e, matrix.f),
+          scale: matrix.a,
+          opacity: Number(css.opacity),
+        });
+      }
+      animation.finish();
+      return { duration, values };
+    }
+    return { moving: sample('.piece.moving'), capture: sample('.piece.ghost') };
+  });
+  const { moving, capture } = sampled;
+  assert.equal(moving.duration, 250);
+  assert.equal(capture.duration, 225);
+  const decreases = (values, metric) =>
+    values.every((v, i) => !i || v[metric] <= values[i - 1][metric] + 0.001);
+  assert(decreases(moving.values, 'distance'));
+  assert(moving.values[2].distance > moving.values[0].distance * 0.75);
+  assert(moving.values.at(-1).distance < 0.1);
+  assert(decreases(capture.values, 'opacity'));
+  assert(decreases(capture.values, 'scale'));
+  assert(capture.values.at(-1).opacity < 0.05);
+  await page.waitForSelector('.piece.ghost', { state: 'detached' });
+  console.log('Passed square highlights, capture fade and movement curves');
   assert.deepEqual(errors, []);
   console.log('Passed scenario previews and asset checks');
 } finally {

@@ -2,6 +2,7 @@ import { Chess } from './vendor/chess.js';
 import { Board, pieceNames, picture, animate, duration } from './board.js';
 import { bots, lessons, dailySet, position, scenarios, prepareScenario } from './content.js';
 import { dayId, completeTask, credit, save } from './progress.js';
+import { recordTitles } from './titles.js';
 import { $, modal, screen, display, bar, img, original, sheet, dismiss } from './ui.js';
 
 const sideName = (c) => (c === 'w' ? 'белых' : 'чёрных');
@@ -29,6 +30,7 @@ export class Play {
     this.daily = this.lesson === null;
     this.bot = this.practice || options.local ? null : bots[options.level];
     this.side = options.side || 'w';
+    this.minutes = options.minutes ?? 15;
     this.past = [];
     this.future = [];
     this.pending = new Set();
@@ -63,7 +65,7 @@ export class Play {
   show() {
     const top = this.practice
       ? `<div class="progress" role="progressbar" aria-label="Прогресс" aria-valuemin="0" aria-valuemax="5"><span></span></div>`
-      : `<button class="timer" data-go="menu" aria-label="Меню партии">${img('timer.svg')}<span>15:00</span></button>`;
+      : `<button class="timer" data-go="menu" aria-label="Меню партии">${img('timer.svg')}<span>${timeString(this.minutes * 60000)}</span></button>`;
     const mascot = this.bot
       ? `<div class="mascot">${img(this.bot.id + '-face.png', this.bot.id)}${img('cap.png', 'cap')}</div>`
       : img(original + 'penguin.png', 'penguin');
@@ -115,7 +117,7 @@ export class Play {
         this.later(() => this.commit(this.demo === 'correct' ? 'a1a6' : 'a1a4'), duration(550) + 100);
       }
     } else {
-      this.times = { w: 900000, b: 900000 };
+      this.times = { w: this.minutes * 60000, b: this.minutes * 60000 };
       this.since = performance.now();
       this.interval = setInterval(() => this.tick(), 150);
       if (this.demo) this.scenario();
@@ -138,6 +140,20 @@ export class Play {
     const el = $('.bubble');
     if (!force && el.getAttribute('aria-label') === text) return;
     el.setAttribute('aria-label', text);
+    // Keep per-letter motion for exercises. During a move, avoid animating
+    // a separate blur filter for every glyph while the board is in motion.
+    if (!this.practice) {
+      el.textContent = text;
+      animate(
+        el,
+        [
+          { opacity: 0.6, transform: 'translateY(2px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        220,
+      );
+      return;
+    }
     el.replaceChildren();
     let i = 0;
     for (const word of text.split(' ')) {
@@ -206,7 +222,11 @@ export class Play {
     for (const [i, name] of ['undo', 'redo'].entries()) {
       const b = arrows[i];
       b.disabled = !!(this.busy || this.finished || !(i ? this.future : this.past).length);
-      b.innerHTML = img((b.disabled ? original : '') + name + '.svg');
+      const src = (b.disabled ? original : '') + name + '.svg';
+      if (b.dataset.icon !== src) {
+        b.innerHTML = img(src);
+        b.dataset.icon = src;
+      }
     }
     if (this.practice) return;
     $('.lesson-card h2').textContent = this.bot ? 'Игра против бота' : 'Игра вдвоём';
@@ -283,7 +303,7 @@ export class Play {
     }
   }
 
-  request(move, dragged = false) {
+  request(move, release = null) {
     if (!this.ready()) return;
     if (this.daily && this.day !== dayId()) {
       new Play(this.options, this.app);
@@ -295,7 +315,7 @@ export class Play {
       );
       return;
     }
-    if (!move.promotion) return this.commit(move, dragged);
+    if (!move.promotion) return this.commit(move, release);
     const choices = ['q', 'r', 'b', 'n'];
     const actions = Object.fromEntries(
       choices.map((type) => [
@@ -319,13 +339,13 @@ export class Play {
     );
   }
 
-  commit(input, dragged = false) {
+  commit(input, release = null) {
     if (this.disposed || this.finished) return;
     if (!this.practice) this.tick();
     if (this.finished) return;
     const m = this.game.move(input);
     this.past.push(m);
-    this.board.animateMove(m, dragged);
+    this.board.animateMove(m, release);
     this.busy = false;
     if (this.practice) return this.grade(m);
     this.update();
@@ -380,9 +400,12 @@ export class Play {
     this.times[turn] -= now - this.since;
     this.since = now;
     const t = $('.timer');
-    t.querySelector('span').textContent = timeString(this.times[turn]);
+    const clock = t.querySelector('span');
+    const time = timeString(this.times[turn]);
+    if (clock.textContent !== time) clock.textContent = time;
     t.classList.toggle('low', this.times[turn] < 30000);
-    t.title = 'Белые ' + timeString(this.times.w) + ' · Чёрные ' + timeString(this.times.b);
+    const label = 'Белые ' + timeString(this.times.w) + ' · Чёрные ' + timeString(this.times.b);
+    if (t.title !== label) t.title = label;
     if (this.times[turn] <= 0) {
       while (this.future.length) this.past.push(this.game.move(this.future.pop()));
       this.board.render(this.past.at(-1));
@@ -402,7 +425,7 @@ export class Play {
       const m = this.game.undo();
       this.past.pop();
       this.future.push(m);
-      this.board.animateMove(m, false, true, this.past.at(-1) || null);
+      this.board.animateMove(m, null, true, this.past.at(-1) || null);
     } else if (direction > 0 && this.future.length) {
       const m = this.game.move(this.future.pop());
       this.past.push(m);
@@ -427,7 +450,10 @@ export class Play {
     if (correct) {
       this.setProgress(this.index + 1);
       if (!this.demo) {
-        completeTask(this.data, this.lesson, this.day, this.index + 1);
+        const today = dayId();
+        completeTask(this.data, this.lesson, this.day, this.index + 1, today);
+        if (this.index === 4 && (!this.daily || this.day === today))
+          recordTitles(this.data, { lesson: this.lesson }, today);
         save(this.data);
       }
     }
@@ -449,7 +475,7 @@ export class Play {
           this.past = [];
           if (!correct) {
             this.game.undo();
-            this.board.animateMove(move, false, true, null);
+            this.board.animateMove(move, null, true, null);
             this.update();
             return;
           }
@@ -482,7 +508,7 @@ export class Play {
     const history = [...this.past, ...this.future.slice().reverse()];
     const list = history.map((m, i) => (i % 2 ? '' : i / 2 + 1 + '. ') + m.san).join('  ');
     sheet(
-      `<h2>Партия</h2><div class="clocks"><span>Белые · ${timeString(this.times.w)}</span><span>Чёрные · ${timeString(this.times.b)}</span></div>
+      `<h2>${this.minutes === 5 ? 'Блиц' : 'Рапид'} · ${this.minutes} мин</h2><div class="clocks"><span>Белые · ${timeString(this.times.w)}</span><span>Чёрные · ${timeString(this.times.b)}</span></div>
       ${list ? `<p class="notation">${list}</p>` : ''}
       ${button('resume', 'Продолжить игру')}${button('draw', 'Предложить ничью', 'link')}${button('give', 'Сдаться', 'link')}`,
       { resume: dismiss, draw: () => this.offer(), give: () => this.surrender() },
@@ -549,7 +575,13 @@ export class Play {
       this.data.games++;
       if (!winner) this.data.draws++;
       if (outcome === 'win') this.data.wins++;
-      credit(this.data, 'Партия');
+      const today = dayId();
+      credit(this.data, 'Партия', today);
+      recordTitles(
+        this.data,
+        { outcome, bot: this.bot?.id, side: this.side, minutes: this.minutes, moves: this.past },
+        today,
+      );
       save(this.data);
     }
     this.later(() => this.showEnd(), duration(720) + 130);

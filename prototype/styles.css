@@ -109,7 +109,7 @@ main #screen.game-screen {
   background: #fff;
   box-shadow: 0 14px 60px -22px #34528627;
   border-radius: 28px;
-  padding: 24px;
+  padding: 22px 24px;
   width: 365px;
   color: #1c2637;
   letter-spacing: -0.25px;
@@ -150,7 +150,7 @@ main #screen.game-screen {
     sans-serif;
   color: #596679;
   letter-spacing: -0.28px;
-  margin: 16px 0 9px;
+  margin: 13px 0 7px;
 }
 .grid {
   display: flex;
@@ -173,7 +173,7 @@ main #screen.game-screen {
   box-shadow: inset 0 0 0 1px #b8d5ff;
 }
 #admin .rate {
-  margin: 16px 0 12px;
+  margin: 12px 0 10px;
   border-top: 1px solid #e8edf4;
   padding-top: 16px;
 }
@@ -339,10 +339,7 @@ main #screen.game-screen {
 .tabs button[aria-pressed='true'] {
   color: var(--blue);
 }
-.tabs button:not([aria-pressed='true']):first-child img {
-  opacity: 0.52;
-}
-.tabs button[aria-pressed='true']:not(:first-child) img {
+.tabs button[aria-pressed='true']:last-child img {
   filter: brightness(0.4);
 }
 .indicator {
@@ -748,6 +745,18 @@ main #screen.game-screen {
   --side: 16px;
   --bubble: 100px;
   background: linear-gradient(#e2efff, #80b2ff 34%, #fff 83.2%);
+}
+/* Both SVG glows already include blur. Keep the drifting layers separate
+   and skip the second pair of shadow filters behind the moving board. */
+@media (prefers-reduced-motion: no-preference) {
+  .game-screen .blobs,
+  .game-screen .blob,
+  .game-screen .blob img {
+    will-change: transform;
+  }
+  .game-screen .blob[data-layer='Blobs-Anim-2'] img {
+    filter: none;
+  }
 }
 .progress {
   width: 140px;
@@ -1190,16 +1199,18 @@ main #screen.game-screen {
   font: 680 27px/33px var(--display);
   letter-spacing: -0.7px;
 }
-.intro p {
+.intro .time-choice {
   font-size: 15px;
   line-height: 18px;
-  color: #667282;
-  margin-top: 8px;
+  color: #216ccb;
+  margin-top: 5px;
+  min-height: 32px;
+  font-weight: 550;
 }
 .pick .segments {
   width: calc(100% - 32px);
   height: 44px;
-  margin: 45px auto 29px;
+  margin: 25px auto 29px;
   flex: none;
 }
 .pick .segments button {
@@ -1325,9 +1336,9 @@ main #screen.game-screen {
     font-size: 23px;
     line-height: 27px;
   }
-  .intro p {
+  .intro .time-choice {
     font-size: 13px;
-    margin-top: 4px;
+    margin-top: 0;
   }
   .pick-content {
     padding-top: 4px;
@@ -1579,28 +1590,6 @@ main #screen.game-screen {
 }
 .account section > div + div {
   border-top: 1px solid #0010240d;
-}
-.award {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-.award > img:first-child {
-  width: 42px;
-  background: #e6ecf5;
-  border-radius: 12px;
-}
-.award.won > img:first-child {
-  background: #ffde41;
-}
-.award p {
-  font-size: 13px;
-  color: #687586;
-  margin-top: 4px;
-}
-.award img:last-child {
-  width: 22px;
-  margin-left: auto;
 }
 @container phone (max-height:744px) {
   .trail {

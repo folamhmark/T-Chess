@@ -2,6 +2,8 @@ import { dayId, localDate, streak, daysLabel, read } from './progress.js';
 import { lessons, bots, scenarios } from './content.js';
 import { animate, duration } from './board.js';
 import { screen, display, controls, bind, sheet, dismiss, pressed, img, bar, tabs, status, $ } from './ui.js';
+import { collection, special, monthly, monthName } from './titles.js';
+import { medal } from './medals.js';
 import { Play } from './play.js';
 
 const data = read();
@@ -10,13 +12,14 @@ const dayName = (day) => localDate(day).toLocaleDateString('ru', { day: 'numeric
 const streakText = (n) => (n === 1 ? 'Первый день серии' : `Тренируетесь уже ${n} ${daysLabel(n)}`);
 const progress = () => lessons.filter((_, i) => data.lessons[i] === 5).length;
 const achieved = () => Object.values(data.daily).filter((v) => v === 5).length;
-const nav = { home, profile: () => profile(false), titles: () => profile(true) };
+const nav = { home, profile, titles: () => titles() };
 let level = 1,
-  side = 0;
+  side = 0,
+  minutes = 15;
 const play = (options) => new Play(options, { home, result, map, dayName, data });
 const lesson = (i = 0) => play({ lesson: i });
 const daily = () => play({ lesson: null });
-const local = () => play({ local: true });
+const local = () => play({ local: true, minutes });
 
 function week(today) {
   return Array.from({ length: 5 }, (_, i) => {
@@ -51,17 +54,24 @@ function showStreak() {
     { cancel: dismiss },
   );
 }
+function header(title = '') {
+  return `
+    <div class="pattern">${'<i></i>'.repeat(55)}</div>
+    <div class="homehead">
+      <div class="topline">9:41${img('timebar.svg')}</div>
+      <div class="row">${
+        title
+          ? `<button class="close" aria-label="Назад" data-go="back">${img('titles-back.svg')}</button><strong>${title}</strong>`
+          : `<button class="close" aria-label="Закрыть" data-go="exit">${img('close.svg')}</button>`
+      }
+      <button class="streak" aria-label="Серия дней" data-go="streak">${img('fire.svg')}${total()}</button></div>
+    </div>`;
+}
 function home() {
   const today = dayId();
   display(
     'home',
-    `
-    <div class="pattern">${'<i></i>'.repeat(55)}</div>
-    <div class="homehead">
-      <div class="topline">9:41${img('timebar.svg')}</div>
-      <div class="row"><button class="close" aria-label="Закрыть" data-go="exit">${img('close.svg')}</button>
-      <button class="streak" aria-label="Серия дней" data-go="streak">${img('fire.svg')}${total()}</button></div>
-    </div>
+    `${header()}
     <div class="hero" role="img" aria-label="Шахматы">${img('hero.png', 'bird')}${img('logo.png', 'logo')}</div>
     <div class="homecards">
       <div class="week">${week(today)}</div>
@@ -98,14 +108,91 @@ function closed() {
     { handlers: nav },
   );
 }
-function profile(titles) {
-  const list = [
-    ['Первый ход', 'Завершить партию', data.games > 0, 'wn'],
-    ['Знаток', 'Пройти первый урок', progress() > 0, 'wb'],
-    ['Тактик', 'Решить стопку задач дня', achieved() > 0, 'wr'],
-    ['Победитель', 'Выиграть у бота', data.wins > 0, 'wq'],
-    ['Завсегдатай', 'Играть семь дней подряд', data.best >= 7, 'wk'],
-  ];
+function titles(preview = false) {
+  const today = dayId();
+  const all = collection(data, today);
+  if (preview)
+    all.forEach((t, i) => {
+      t.earned = dayId(new Date(2025, Math.max(0, i - special.length), 1));
+      t.value = t.goal;
+    });
+  const group = (name, list) => `<section>
+    <div class="row"><h2>${name}</h2><b>${list.length}</b></div>
+    <div class="badges">${list
+      .map((t) => {
+        const completed = t.earned != null;
+        const label = completed && t.monthly ? monthName(t.earned) : t.label;
+        return `<button data-go="${t.id}" aria-label="${t.name}, ${completed ? 'получен' : t.value + ' из ' + t.goal}, ${label}">
+        ${medal(t)}<b>${t.name}</b><span>${label}</span>
+        ${!completed && t.value ? meter(t) : ''}
+      </button>`;
+      })
+      .join('')}</div>
+  </section>`;
+  display(
+    'titles',
+    header('Титулы') +
+      `<article class="collection">${group('Особые титулы', all.slice(0, special.length))}${group('Титулы месяца', all.slice(special.length))}</article>${tabs('titles')}`,
+    {
+      active: preview ? 'showcase' : 'titles',
+      handlers: {
+        ...nav,
+        back: home,
+        streak: showStreak,
+        ...Object.fromEntries(all.map((t) => [t.id, () => detail(t)])),
+      },
+      repeat: () => titles(preview),
+    },
+  );
+  screen.dataset.day = today;
+  for (const [i, el] of [...screen.querySelectorAll('.medal')].entries()) {
+    animate(
+      el,
+      [
+        { opacity: 0, transform: 'translateY(7px) scale(.93)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      310,
+      { delay: duration(i * 22), fill: 'backwards' },
+    );
+  }
+  function meter(t) {
+    return `<span class="meter"><i style="width:${(100 * t.value) / t.goal}%"></i></span>`;
+  }
+  function detail(t) {
+    const done = t.earned != null;
+    const date = done ? monthName(t.earned) : monthName(today);
+    const sub = done ? 'Титул получен · ' + date : t.monthly ? 'Титул месяца · ' + date : 'Особый титул';
+    const action = t.activity === 'daily' ? 'Решать задачи' : t.activity === 'map' ? 'К урокам' : 'Играть';
+    const moves = ['knight', 'bishop', 'castles', 'checks', 'queens'].includes(t.id);
+    sheet(
+      `<div class="medal-detail">${medal(t, true)}
+      <span>${sub}</span><h2>${t.name}</h2><p>${t.rule}</p>
+      ${moves ? '<p>Засчитываются ваши ходы против бота и ходы обеих сторон в завершённых партиях вдвоём.</p>' : ''}
+      ${
+        done
+          ? ''
+          : `<div class="row">${meter(t)}<b>${t.value} из ${t.goal}</b></div>
+      ${t.monthly ? '<small>Счётчик обновится 1-го числа. Полученный титул останется у вас.</small>' : ''}`
+      }
+      <button class="yellow" data-go="ok">${done ? 'Понятно' : action}</button>
+      ${done ? '' : '<button class="link" data-go="cancel">Закрыть</button>'}
+      </div>`,
+      {
+        ok: () => {
+          if (done) return dismiss();
+          if (t.activity === 'daily') return daily();
+          if (t.activity === 'map') return map();
+          if (t.id === 'fast' || t.id === 'blitz') minutes = 5;
+          pick();
+        },
+        cancel: dismiss,
+      },
+      { cancel: dismiss },
+    );
+  }
+}
+function profile() {
   const stats = [
     ['Лучшая серия', data.best + ' ' + daysLabel(data.best)],
     ['Партий', data.games],
@@ -113,24 +200,15 @@ function profile(titles) {
     ['Ничьих', data.draws],
     ['Уроков пройдено', progress() + ' из ' + lessons.length],
     ['Стопок решено', achieved()],
+    ['Получено титулов', Object.keys(data.titles || {}).length + ' из ' + (special.length + monthly.length)],
   ];
-  const key = titles ? 'titles' : 'profile';
   display(
     'account',
-    `${bar(titles ? 'Титулы' : 'Профиль')}<article>
-    <button class="profile-top" data-go="streak">${img('hero.png')}<b>${titles ? list.filter((t) => t[2]).length + ' из ' + list.length + ' титулов' : 'Серия — ' + total() + ' ' + daysLabel(total())}</b></button>
-    <section>${
-      titles
-        ? list
-            .map(
-              ([name, desc, won, id]) =>
-                `<div class="award ${won ? 'won' : ''}">${img(id + '.svg')}<div><b>${name}</b><p>${desc}</p></div>${img(won ? 'correct.svg' : 'miss.svg')}</div>`,
-            )
-            .join('')
-        : stats.map(([n, v]) => `<div class="row"><span>${n}</span><b>${v}</b></div>`).join('')
-    }</section>
-    </article>${tabs(key)}`,
-    { active: key, handlers: { ...nav, back: home, streak: showStreak } },
+    `${bar('Профиль')}<article>
+    <button class="profile-top" data-go="streak">${img('hero.png')}<b>Серия — ${total()} ${daysLabel(total())}</b></button>
+    <section>${stats.map(([n, v]) => `<div class="row"><span>${n}</span><b>${v}</b></div>`).join('')}</section>
+    </article>${tabs('profile')}`,
+    { active: 'profile', handlers: { ...nav, back: home, streak: showStreak } },
   );
 }
 function map() {
@@ -185,12 +263,31 @@ function map() {
       );
   }
 }
+const timeLabel = (n) => (n === 5 ? 'Блиц · 5 мин' : 'Рапид · 15 мин');
+function selectTime() {
+  const choose = (n) => {
+    minutes = n;
+    dismiss();
+    $('.time-choice').textContent = timeLabel(n) + ' ⌄';
+  };
+  sheet(
+    `<h2>Время на партию</h2><p>У каждого игрока одинаковый запас времени. Без добавления за ход.</p>` +
+      [15, 5]
+        .map(
+          (n) =>
+            `<button data-go="t${n}" class="choice" aria-pressed="${minutes === n}">${timeLabel(n)}<span>${minutes === n ? '✓' : ''}</span></button>`,
+        )
+        .join(''),
+    { t15: () => choose(15), t5: () => choose(5) },
+    { cancel: dismiss },
+  );
+}
 function pick() {
   display(
     'pick',
     `${bar('Игра с ботом')}
     <div class="pick-content">
-    <div class="intro"><h2>Выбери соперника</h2><p>Заверши партию, чтобы продлить серию</p></div>
+    <div class="intro"><h2>Выбери соперника</h2><button class="time-choice" data-go="clock">${timeLabel(minutes)} ⌄</button></div>
     <div class="segments" aria-label="Цвет фигур"><button>Белые</button><button>Случайно</button><button>Чёрные</button></div>
     <div class="deck">${bots
       .map(
@@ -204,7 +301,7 @@ function pick() {
     <div class="dots">${bots.map((b) => `<button aria-label="${b.name}"></button>`).join('')}</div>
     <button class="link local" data-go="local">Сыграть вдвоём</button>
     </div>${tabs('home')}`,
-    { handlers: { ...nav, back: home, local }, repeat: pick },
+    { handlers: { ...nav, back: home, local, clock: selectTime }, repeat: pick },
   );
   const sides = $('.pick .segments'),
     dots = $('.dots'),
@@ -238,7 +335,7 @@ function pick() {
     card.onclick = (e) => {
       if (swiped && e.detail) return;
       if (+card.dataset.idx !== level) return focus(+card.dataset.idx);
-      play({ level, side: side === 1 ? (Math.random() < 0.5 ? 'w' : 'b') : side === 0 ? 'w' : 'b' });
+      play({ level, minutes, side: side === 1 ? (Math.random() < 0.5 ? 'w' : 'b') : side === 0 ? 'w' : 'b' });
     };
 }
 const results = {
@@ -290,12 +387,14 @@ function result(type, preview = false) {
 }
 const actions = {
   home,
+  titles: nav.titles,
+  showcase: () => titles(true),
   map,
   lesson: () => lesson(),
   daily,
   pick,
   local,
-  bot: () => play({ level, side: 'w' }),
+  bot: () => play({ level, minutes, side: 'w' }),
   ...Object.fromEntries(
     [...Object.keys(scenarios), 'timeout', 'give', 'offer', 'wrong', 'correct'].map((key) => [
       key,
@@ -320,6 +419,8 @@ controls(
         pick: 'Выбор бота',
         bot: 'Партия с ботом',
         local: 'Игра вдвоём',
+        titles: 'Титулы',
+        showcase: 'Все титулы открыты',
       },
     ],
     [
@@ -354,5 +455,8 @@ controls(
 );
 home();
 setInterval(() => {
-  if (screen.className === 'home' && +screen.dataset.day !== dayId()) home();
+  if (+screen.dataset.day === dayId()) return;
+  if (screen.className === 'home') home();
+  if (screen.className === 'titles')
+    titles($('#switcher [data-go="showcase"]').getAttribute('aria-pressed') === 'true');
 }, 10000);
