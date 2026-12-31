@@ -43,7 +43,7 @@ export function display(name, markup, { cleanup, repeat, handlers = {}, active =
     b.setAttribute('aria-pressed', String(b.dataset.go === active));
   replay = repeat;
   $('#replay').disabled = !repeat;
-  animate(screen, [{ opacity: 0.55 }, { opacity: 1 }], 165);
+  if (name !== 'map') animate(screen, [{ opacity: 0.55 }, { opacity: 1 }], 165);
 }
 export function dismiss() {
   cancelSheet = null;

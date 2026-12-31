@@ -1,3 +1,10 @@
+/* Explicit bold face for the SF Pro Display headings in the Figma frames. */
+@font-face {
+  font-family: 'SF Pro Display';
+  font-style: normal;
+  font-weight: 700;
+  src: local('SFProDisplay-Bold'), local('SF Pro Display Bold');
+}
 :root {
   font:
     400 15px/18px 'Local SF Pro',
@@ -6,7 +13,7 @@
     BlinkMacSystemFont,
     'Inter',
     sans-serif;
-  --display: 'Local SF Pro Display', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --display: 'SF Pro Display', 'SF Pro', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
   --bg: #f6f7f8;
   --blue: #428bf9;
   --ink: #333;
@@ -66,10 +73,9 @@ img {
   pointer-events: none;
 }
 h2,
-.lesson-card b,
 .daily-card b {
-  font: 680 20px/24px var(--display);
-  letter-spacing: -0.24px;
+  font: 700 20px/24px var(--display);
+  letter-spacing: 0.38px;
 }
 main {
   display: flex;
@@ -381,6 +387,58 @@ main #screen.game-screen {
   width: 90%;
 }
 
+/* Decorative snow stays behind the controls, clear of the board. */
+.snowfall {
+  position: absolute;
+  inset: 36px 0 64px;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+  mask-image: linear-gradient(transparent, black 8%, black 91%, transparent);
+}
+.home .snowfall {
+  bottom: 59%;
+  z-index: 1;
+}
+.snowfall i {
+  position: absolute;
+  top: -8px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px #74aff380;
+  animation: fall calc(var(--fall) * var(--factor)) linear calc(var(--phase) * var(--factor)) infinite;
+}
+.snowfall i:nth-child(3n) {
+  background: #d7eaff;
+  opacity: 0.8;
+}
+.snowfall i:nth-child(4n) {
+  box-shadow: 0 0 3px 1px #fff;
+}
+@keyframes fall {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(calc(var(--drift) * 0.75), calc(25cqh + 4px));
+  }
+  50% {
+    transform: translate(calc(var(--drift) * 0.42), calc(50cqh + 8px));
+  }
+  75% {
+    transform: translate(var(--drift), calc(75cqh + 12px));
+  }
+  100% {
+    transform: translate(calc(var(--drift) * 1.65), calc(100cqh + 16px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowfall {
+    display: none;
+  }
+}
+
 /* Home — 40000206:21722 */
 .home {
   background: var(--bg);
@@ -517,16 +575,23 @@ main #screen.game-screen {
   place-items: center;
   width: 22px;
   height: 22px;
-  font:
-    700 16px/22px Inter,
-    sans-serif;
-  color: #212121;
+
   margin-top: auto;
   isolation: isolate;
 }
 .day i img {
   position: absolute;
   z-index: -1;
+}
+.tui-check {
+  background: #212121;
+  mask: url('assets/tui-check.svg') center / contain no-repeat;
+  width: 20px;
+  height: 20px;
+}
+.time-check {
+  width: 24px;
+  height: 24px;
 }
 .day.today {
   box-shadow: inset 0 0 0 2px var(--yellow);
@@ -815,7 +880,7 @@ main #screen.game-screen {
   line-height: 16px;
   margin-bottom: 4px;
   text-transform: uppercase;
-  letter-spacing: -0.08px;
+  letter-spacing: 0;
 }
 .caption {
   margin-top: 6px;
@@ -1194,7 +1259,10 @@ main #screen.game-screen {
   flex-shrink: 0;
   text-align: center;
 }
-.intro h2,
+.intro h2 {
+  font: 700 min(30px, 8cqw) / 1.2 var(--display);
+  letter-spacing: 0.36px;
+}
 .profile-top b {
   font: 680 27px/33px var(--display);
   letter-spacing: -0.7px;
@@ -1257,8 +1325,8 @@ main #screen.game-screen {
 }
 .ticket strong {
   margin-top: 20%;
-  font: 680 10cqw/1.2 var(--display);
-  letter-spacing: -0.4px;
+  font: 700 10.37cqw/1.2 var(--display);
+  letter-spacing: 0.36px;
 }
 .ticket span {
   width: 87%;
@@ -1434,66 +1502,38 @@ main #screen.game-screen {
   mask-image: linear-gradient(black, transparent 32%);
 }
 .map .bar {
-  justify-items: start;
-  padding-left: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-inline: 16px;
+}
+.map .bar .link {
+  height: 44px;
+  font-weight: 400;
+  font-size: 17px;
+}
+.lesson-count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffffeb;
+  border-radius: 22px;
+  box-shadow: 0 2px 12px #385da614;
+  padding: 7px 13px 7px 9px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.24px;
+  font-variant-numeric: tabular-nums;
+}
+.lesson-count img {
+  width: 20px;
+  height: 20px;
 }
 .map-content {
   position: relative;
   flex: 1;
   min-height: 0;
-}
-.map .lesson-card {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  top: 16px;
-  z-index: 2;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  box-shadow: 0 8px 26px #6280ac50;
-}
-.map .lesson-card b {
-  margin-bottom: 6px;
-}
-.map .lesson-card span {
-  font-size: 15px;
-}
-.track {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  isolation: isolate;
-}
-.track:before {
-  content: '';
-  position: absolute;
-  inset: 50% 10px auto;
-  height: 4px;
-  translate: 0 -50%;
-  background: #eceef1;
-  z-index: -1;
-}
-.track i {
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  font-style: normal;
-  background: var(--bg);
-  color: #727c8a;
-  font-weight: 600;
-}
-.track i.active {
-  background: #428bf9;
-  color: white;
-}
-.track i.done {
-  background: var(--yellow);
-  color: var(--ink);
 }
 .trail {
   position: absolute;
@@ -1529,12 +1569,6 @@ main #screen.game-screen {
   width: min(53.33cqw, 24.63cqh);
   right: 4%;
   bottom: 8%;
-  animation: bob 4.8s ease-in-out infinite;
-}
-@keyframes bob {
-  50% {
-    transform: translateY(-3%);
-  }
 }
 .topic {
   position: absolute;
@@ -1598,34 +1632,11 @@ main #screen.game-screen {
   .cook {
     bottom: 15%;
   }
-  .map .lesson-card {
-    top: 4px;
-    padding-block: 10px;
-    gap: 4px;
-  }
-  .map .lesson-card b {
-    margin-bottom: 0;
-  }
   .topic {
     bottom: 8px;
   }
 }
 @container phone (max-height:635px) {
-  .map .lesson-card {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-  }
-  .map .lesson-card b {
-    grid-column: span 2;
-  }
-  .map .track {
-    grid-column: span 2;
-    grid-row: 3;
-  }
-  .map .lesson-card span {
-    font-size: 13px;
-  }
   .congrats h2 {
     font-size: 26px;
   }

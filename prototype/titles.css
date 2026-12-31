@@ -130,20 +130,14 @@
   opacity: 0.85;
 }
 .medal i {
-  display: grid;
-  place-items: center;
   position: absolute;
   bottom: 3%;
   right: 3%;
   width: 26%;
-  height: 26%;
-  background: #15b67c;
+  aspect-ratio: 1;
+  background: white url('assets/tui-check-circle.svg') center / 111% no-repeat;
   box-shadow: 0 0 0 2px white;
   border-radius: 50%;
-  color: white;
-  font:
-    bold 12px/1 Inter,
-    sans-serif;
 }
 @media (hover: hover) {
   .badges button:hover .medal {
@@ -158,9 +152,6 @@
   width: 118px;
   height: 118px;
   margin: 0 auto 18px;
-}
-.medal-detail .medal i {
-  font-size: 20px;
 }
 .medal-detail .medal + span,
 .medal-detail small {

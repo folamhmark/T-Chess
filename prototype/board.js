@@ -53,6 +53,7 @@ export class Board {
   }
 
   render(last) {
+    this.checkShake?.cancel();
     this.clear();
     const check = this.game.inCheck();
     for (const [s, c] of Object.entries(this.cells)) {
@@ -94,6 +95,7 @@ export class Board {
     this.moves = this.game.moves({ square: s, verbose: true });
     this.selected = s;
     const c = this.cells[s];
+    if (piece.type === 'k') this.checkShake?.cancel();
     c.classList.add('chosen');
     c.setAttribute('aria-pressed', 'true');
     animate(
@@ -307,12 +309,13 @@ export class Board {
         { delay: duration(ms) },
       );
     }
-    if (this.game.inCheck()) {
-      animate(
-        this.el.querySelector('.danger .piece'),
-        { transform: ['none', 'rotate(-10deg)', 'rotate(9deg)', 'rotate(-5deg)', 'none'] },
-        360,
-        { delay: duration(ms), easing: 'ease-in-out' },
+    if (!backwards && this.game.inCheck()) {
+      // The king stays upright. Ease into each reversal and settle at centre.
+      this.checkShake = animate(
+        this.el.querySelector('.danger .piece img'),
+        [0, -7, 6, -4, 2, 0].map((x) => ({ transform: `translateX(${x}%)`, easing: 'ease-in-out' })),
+        540,
+        { delay: duration(ms), easing: 'linear' },
       );
     }
   }

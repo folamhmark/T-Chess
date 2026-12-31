@@ -72,6 +72,6 @@ export function medal(title, detail = false) {
     </g>
     <path d="M31 9 10 21Q7 22 7 25V32" fill="none" stroke="white" stroke-opacity=".8" stroke-linecap="round" stroke-width="1.6"/>
     </svg>
-    ${won ? '<i>✓</i>' : ''}
+    ${won ? '<i></i>' : ''}
   </span>`;
 }

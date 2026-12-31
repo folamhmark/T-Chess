@@ -1,7 +1,7 @@
 import { dayId, localDate, streak, daysLabel, read } from './progress.js';
 import { lessons, bots, scenarios } from './content.js';
 import { animate, duration } from './board.js';
-import { screen, display, controls, bind, sheet, dismiss, pressed, img, bar, tabs, status, $ } from './ui.js';
+import { screen, display, controls, sheet, dismiss, pressed, img, bar, tabs, status, $ } from './ui.js';
 import { collection, special, monthly, monthName } from './titles.js';
 import { medal } from './medals.js';
 import { Play } from './play.js';
@@ -28,7 +28,7 @@ function week(today) {
       on = !!data.days[day];
     return `<button class="day ${i === 4 ? 'today' : ''}" data-day="${day}" aria-label="${dayName(day)}, ${on ? 'день засчитан' : 'нет активности'}">
       <span>${['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'][date.getDay()]}</span>
-      <b>${date.getDate()}</b><i>${img(on ? 'check.svg' : 'miss.svg')}${on ? '✓' : ''}</i></button>`;
+      <b>${date.getDate()}</b><i>${img(on ? 'check.svg' : 'miss.svg')}${on ? '<span class="tui-check"></span>' : ''}</i></button>`;
   }).join('');
 }
 function ring(count) {
@@ -67,11 +67,20 @@ function header(title = '') {
       <button class="streak" aria-label="Серия дней" data-go="streak">${img('fire.svg')}${total()}</button></div>
     </div>`;
 }
+// Staggered starts fill the scene immediately. CSS moves the flakes without a JS frame loop.
+const snowfall = `<div class="snowfall" aria-hidden="true">${Array.from({ length: 48 }, (_, i) => {
+  const size = 2 + ((i * 3) % 5);
+  const seconds = 17 - size * 1.65 + (i % 3);
+  const phase = ((i * 37) % 49) / 49;
+  return `<i style="left:${(i * 17) % 101}%;width:${size}px;--drift:${(i % 2 ? -1 : 1) * (12 + (i % 11))}px;--fall:${seconds.toFixed(2)}s;--phase:${(-phase * seconds).toFixed(2)}s"></i>`;
+}).join('')}</div>`;
+
 function home() {
   const today = dayId();
   display(
     'home',
     `${header()}
+    ${snowfall}
     <div class="hero" role="img" aria-label="Шахматы">${img('hero.png', 'bird')}${img('logo.png', 'logo')}</div>
     <div class="homecards">
       <div class="week">${week(today)}</div>
@@ -214,45 +223,51 @@ function profile() {
 function map() {
   const next = lessons.findIndex((_, i) => data.lessons[i] !== 5);
   const n = next === -1 ? 0 : next;
+  const count = progress();
+  const openLessons = Object.fromEntries(lessons.map((_, i) => ['l' + i, () => openTile(i)]));
   const tiles = lessons
-    .map(
-      (l, i) =>
-        `<button aria-label="${l.name}" data-lesson="${i}" class="tile t${i}">${img((data.lessons[i] === 5 ? 'done' : i === n ? 'next' : 'locked') + '.png')}</button>`,
-    )
+    .map((l, i) => {
+      const done = data.lessons[i] === 5;
+      const icon = done ? 'done' : i === n ? 'next' : 'locked';
+      const state = done ? 'Пройден' : i === n ? (data.lessons[i] ? 'Продолжить' : 'Начать') : 'Заблокирован';
+      return `<button aria-label="Урок ${i + 1}. ${l.name}. ${state}" data-go="${i === n ? 'start' : 'l' + i}" data-lesson="${i}" class="tile t${i}">${img(icon + '.png')}</button>`;
+    })
     .join('');
   display(
     'map',
-    `${status}<div class="bar"><button class="link" data-go="home">Закрыть</button></div>
+    `${snowfall}${status}<div class="bar">
+      <button class="link" data-go="home">Закрыть</button>
+      <button class="lesson-count" data-go="list" aria-label="Пройдено уроков ${count} из ${lessons.length}. Открыть список">
+        ${img('tui-check-circle.svg')}Пройдено ${count} из ${lessons.length}
+      </button>
+    </div>
     <div class="map-content">
-      <button class="lesson-card" data-go="start"><b>${next === -1 ? 'Повторить уроки' : 'Урок ' + (n + 1) + '. ' + lessons[n].name}</b>
-      <span>Пройдено уроков · ${progress()} из ${lessons.length}</span>
-      <div class="track">${lessons.map((l, i) => `<i class="${data.lessons[i] === 5 ? 'done' : i === n ? 'active' : ''}">${i + 1}</i>`).join('')}</div>
-      <span class="link">${next === -1 ? 'Сыграть ещё раз' : data.lessons[n] ? 'Продолжить урок' : 'Начать урок'}</span></button>
       <div class="trail">${tiles}${img('map-bird.png', 'cook')}</div>
       <button class="topic" data-go="list"><span>Тема 1</span> Первые шаги в шахматах</button>
     </div>${tabs('home')}`,
     {
       handlers: {
         ...nav,
+        ...openLessons,
         start: () => lesson(n),
-        list: () => {
-          sheet(
-            `<h2>Карта уроков</h2>` +
-              lessons
-                .map(
-                  (l, i) =>
-                    `<button class="choice" data-go="l${i}">${i + 1}. ${l.name}<span>${data.lessons[i] || 0} / 5</span></button>`,
-                )
-                .join(''),
-            Object.fromEntries(lessons.map((_, i) => ['l' + i, () => openTile(i)])),
-            { cancel: dismiss },
-          );
-        },
+        list: showLessons,
       },
       repeat: map,
     },
   );
-  for (const el of screen.querySelectorAll('[data-lesson]')) el.onclick = () => openTile(+el.dataset.lesson);
+  function showLessons() {
+    sheet(
+      `<h2>Карта уроков</h2>` +
+        lessons
+          .map(
+            (l, i) =>
+              `<button class="choice" data-go="l${i}">${i + 1}. ${l.name}<span>${data.lessons[i] || 0} / 5</span></button>`,
+          )
+          .join(''),
+      openLessons,
+      { cancel: dismiss },
+    );
+  }
   function openTile(i) {
     if (i === n || data.lessons[i] === 5) lesson(i);
     else
@@ -275,7 +290,7 @@ function selectTime() {
       [15, 5]
         .map(
           (n) =>
-            `<button data-go="t${n}" class="choice" aria-pressed="${minutes === n}">${timeLabel(n)}<span>${minutes === n ? '✓' : ''}</span></button>`,
+            `<button data-go="t${n}" class="choice" aria-pressed="${minutes === n}">${timeLabel(n)}${minutes === n ? img('tui-check.svg', 'time-check') : ''}</button>`,
         )
         .join(''),
     { t15: () => choose(15), t5: () => choose(5) },

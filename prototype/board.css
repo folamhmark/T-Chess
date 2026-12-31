@@ -17,6 +17,8 @@
   border-radius: 2.33px;
   touch-action: none;
   cursor: pointer;
+  /* Never cross-fade a new yellow square through its previous colour. */
+  transition: none;
 }
 .board .cell:not(:disabled):active {
   transform: none;
@@ -39,24 +41,19 @@
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  transition: background-color calc(0.115s * var(--factor)) ease-out;
 }
 .cell:is(.chosen, .occupied) {
   cursor: grab;
 }
+/* Each active state has a solid fill on both board colours and on the
+   last move. Clearing the state exposes the original square immediately. */
 .cell.target::before {
-  background-color: #1c498a55;
+  background: #89b7f4;
+  box-shadow: inset 0 0 0 1.5px #538cce;
 }
 .cell.take::before {
-  background-color: #19498080;
+  background: #689ce0;
   box-shadow: inset 0 0 0 2px #123e75;
-}
-/* A legal target on a yellow square stays blue while choosing a move. */
-.cell.recent.target::before {
-  background-color: #9ebae0;
-}
-.cell.recent.take::before {
-  background-color: #648ab8;
 }
 .cell.forbidden::before {
   content: '×';
@@ -67,21 +64,28 @@
   place-items: center;
   color: #23497899;
 }
-.cell.danger::before {
-  background: radial-gradient(#ff757a, #ff9090c4);
+.cell.danger:not(.chosen)::before {
+  background: radial-gradient(#ff757a, #ffaaaa);
   animation: danger 0.52s ease-out 2;
 }
 .cell.chosen::before {
   background: #204a80;
 }
-.cell:is(.goal, .hinted)::before {
-  background: #2b5790;
-  box-shadow: inset 0 0 0 2px #123e75;
-  animation: danger 1.15s ease infinite;
+.cell.chosen.danger::before {
+  box-shadow: inset 0 0 0 2px #ff757a;
 }
-.cell:is(.target, .take).over::before {
-  background: #244e86;
-  box-shadow: inset 0 0 0 2px #0f366a;
+.cell:is(.target, .take).over::before,
+.cell.goal::before {
+  background: #295993;
+  box-shadow: inset 0 0 0 2px #123e75;
+}
+.cell:is(.goal, .hinted)::before {
+  animation: hint 1.15s ease-in-out infinite;
+}
+@keyframes hint {
+  50% {
+    box-shadow: inset 0 0 0 3px #8bc6ff;
+  }
 }
 .cell:is(.chosen, .take, .goal, .over) .piece img {
   filter: drop-shadow(0 1px 1px #eaf5ff85);
