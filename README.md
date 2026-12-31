@@ -2,6 +2,12 @@
 
 T-Chess Prototype
 
+## 2.0
+
+[Играть в шахматы](https://folamhmark.github.io/T-Chess/prototype/) · [Код, сценарии и проверка](prototype/)
+
+Партии с ботом и вдвоём, карта уроков, задачи дня и серия активных дней. В панели рядом с игровым экраном можно показать мат, пат, рокировку и другие состояния.
+
 ## Progress Bar Animation
 
 Исходники и документация находятся в папке [progress-bar-animation](progress-bar-animation/).

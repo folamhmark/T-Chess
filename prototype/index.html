@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#eaf0f9" />
+    <title>2.0</title>
+    <link rel="icon" href="assets/play.svg" />
+    <link rel="stylesheet" href="../adaptivy/chess-marathon/fonts.css" />
+    <link rel="stylesheet" href="../blobs-animation/motion.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="board.css" />
+    <link rel="modulepreload" href="vendor/chess.js" />
+    <script defer src="../daily-tasks-animation/vendor/anime.min.js"></script>
+    <script defer src="../motion/success-reveal.js"></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <div id="device">
+        <div id="screen"></div>
+        <div id="modal"></div>
+      </div>
+      <aside id="admin" aria-label="Управление прототипом">
+        <header>
+          <h1>2.0</h1>
+          <button id="hide" title="Скрыть панель" aria-label="Скрыть панель">×</button>
+        </header>
+        <nav id="switcher" aria-label="Сценарии"></nav>
+        <div class="rate">
+          <span>Анимации</span>
+          <div class="segments">
+            <button data-rate="0.5">0,5×</button><button data-rate="1" aria-pressed="true">1×</button
+            ><button data-rate="2">2×</button>
+          </div>
+        </div>
+        <button id="replay">Повторить анимацию</button>
+      </aside>
+      <button id="show" hidden>Показать панель</button>
+    </main>
+    <noscript>Чтобы играть, включите JavaScript в браузере.</noscript>
+  </body>
+</html>

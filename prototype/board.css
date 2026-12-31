@@ -1,0 +1,141 @@
+.board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  aspect-ratio: 1;
+  width: 100%;
+  padding: 3.5px;
+  background: #e8edf9;
+  border-radius: 6px;
+  position: relative;
+  isolation: isolate;
+  touch-action: none;
+  user-select: none;
+}
+.cell {
+  position: relative;
+  border-radius: 2.33px;
+  touch-action: none;
+  cursor: pointer;
+}
+.board .cell:not(:disabled):active {
+  transform: none;
+}
+.cell.light {
+  background: #edf4ff;
+}
+.cell.dark {
+  background: #c0d6f5;
+  box-shadow: inset 0.534px 0.534px 3.737px #586b9866;
+}
+.cell::after,
+.cell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.cell::before {
+  transition: background 0.12s;
+}
+.cell.recent::before {
+  background: #7b61ff3d;
+}
+.cell.chosen::before {
+  background: #7b61ff80;
+}
+.cell:is(.chosen, .occupied) {
+  cursor: grab;
+}
+.cell.target::after,
+.cell.take::after {
+  border-radius: 50%;
+  inset: 33.33%;
+  background: #7b61ff80;
+  animation: mark 0.16s ease-out;
+}
+.cell.take::after {
+  inset: 1%;
+  border: 3px solid #7b61ff9e;
+  background: transparent;
+}
+.cell.forbidden::after {
+  content: '×';
+  font:
+    650 24px/1 'Inter',
+    sans-serif;
+  display: grid;
+  place-items: center;
+  color: #7b61ff80;
+}
+.cell.danger::before {
+  background: radial-gradient(#ff757a, #ff9090c4);
+  animation: danger 0.52s ease-out 2;
+}
+.cell:is(.goal, .hinted)::before {
+  box-shadow: inset 0 0 0 3px #ffc400;
+  background: #ffdf4180;
+  animation: danger 1.15s ease infinite;
+}
+.cell.goal::after {
+  background: #ffd000;
+}
+.cell.over::after {
+  outline: 2px solid #8261f8;
+}
+.cell:focus-visible {
+  z-index: 6;
+}
+.piece {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.piece img {
+  width: 86%;
+  height: auto;
+  grid-area: 1/1;
+  pointer-events: none;
+}
+.cell.chosen .piece {
+  transform: translateY(-4%) scale(1.06);
+  filter: drop-shadow(0 3px 1px #283e6222);
+  z-index: 3;
+}
+.cell.dragging .piece {
+  z-index: 9;
+  filter: drop-shadow(0 5px 3px #19305038);
+}
+.cell.dragging {
+  cursor: grabbing;
+}
+.cell i {
+  position: absolute;
+  width: 12%;
+  height: 12%;
+  background: white;
+  opacity: 0;
+  left: 44%;
+  top: 44%;
+  z-index: 7;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.cell i:nth-of-type(even) {
+  background: #ffde32;
+}
+@keyframes mark {
+  from {
+    scale: 0.45;
+    opacity: 0.5;
+  }
+}
+@keyframes danger {
+  50% {
+    opacity: 0.55;
+  }
+}

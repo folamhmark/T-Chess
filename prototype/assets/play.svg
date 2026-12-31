@@ -1,0 +1,21 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="mask0_40000219_92" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="2" y="2" width="28" height="28">
+<path d="M6.66675 26.5C6.66675 25.2113 7.71142 24.1666 9.00008 24.1666H23.0001C24.2887 24.1666 25.3334 25.2113 25.3334 26.5V27.6666H6.66675V26.5Z" fill="black" fill-opacity="0.7"/>
+<path d="M23 10.1667C23 11.4553 21.9553 12.5 20.6667 12.5L11.3333 12.5C10.0447 12.5 9 11.4553 9 10.1667L9 9L23 9V10.1667Z" fill="black" fill-opacity="0.6"/>
+<path d="M20.6667 4.33337H23V9.00004H9V4.33337H11.3333C11.9777 4.33337 12.5 4.85571 12.5 5.50004V6.66671H13.6667V5.50004C13.6667 4.85571 14.189 4.33337 14.8333 4.33337H18.3333V6.66671H19.5V5.50004C19.5 4.85571 20.0223 4.33337 20.6667 4.33337Z" fill="url(#paint0_linear_40000219_92)"/>
+<path d="M11.3333 12.5H20.6667V14.3857C20.6667 15.7061 20.9592 17.0083 21.3679 18.2639C21.8549 19.7599 22.4167 21.9633 22.4167 24.1667H9.58333C9.58333 21.9633 10.1451 19.7599 10.6321 18.2639C11.0408 17.0083 11.3333 15.7061 11.3333 14.3857V12.5Z" fill="url(#paint1_linear_40000219_92)"/>
+</mask>
+<g mask="url(#mask0_40000219_92)">
+<rect x="2" y="2" width="28" height="28" fill="#333333"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_40000219_92" x1="16" y1="4.33337" x2="16" y2="26.5" gradientUnits="userSpaceOnUse">
+<stop stop-opacity="0.9"/>
+<stop offset="1"/>
+</linearGradient>
+<linearGradient id="paint1_linear_40000219_92" x1="16" y1="4.33337" x2="16" y2="26.5" gradientUnits="userSpaceOnUse">
+<stop stop-opacity="0.9"/>
+<stop offset="1"/>
+</linearGradient>
+</defs>
+</svg>

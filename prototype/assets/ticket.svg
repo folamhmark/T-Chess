@@ -1,0 +1,24 @@
+<svg width="270" height="388" viewBox="0 0 270 388" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<mask id="mask0_3149_22848" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="270" height="388">
+<path d="M270 300C264.477 300 260 304.477 260 310C260 315.523 264.477 320 270 320V356C270 373.673 255.673 388 238 388H32C14.3269 388 6.443e-08 373.673 0 356V320C5.52285 320 10 315.523 10 310C10 304.477 5.52285 300 0 300V32C2.83492e-06 14.3269 14.3269 0 32 0H238C255.673 1.86836e-06 270 14.3269 270 32V300Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_3149_22848)">
+<path d="M0 32C0 14.3269 14.3269 0 32 0H238C255.673 0 270 14.3269 270 32V388H0V32Z" fill="#F6F7F8"/>
+<g filter="url(#filter0_f_3149_22848)">
+<ellipse cx="135.5" cy="331" rx="151.5" ry="151" fill="#001024" fill-opacity="0.06"/>
+</g>
+</g>
+<use xlink:href="#stroke0_3149_22848" fill="#F6F7F8"/>
+<mask id="stroke1_3149_22848" fill="white">
+<use xlink:href="#stroke0_3149_22848"/>
+</mask>
+<path d="M238 8C251.255 8 262 18.7452 262 32V293.872C256.073 296.818 252 302.933 252 310C252 317.067 256.074 323.181 262 326.127V356C262 369.255 251.255 380 238 380H32C18.7452 380 8 369.255 8 356V326.127C13.9264 323.181 18 317.067 18 310C18 302.933 13.9267 296.818 8 293.872V32C8 18.7452 18.7452 8 32 8H238Z" stroke-width="2" stroke="white" mask="url(#stroke1_3149_22848)"/>
+<defs>
+<filter id="filter0_f_3149_22848" x="-194.91" y="1.0898" width="660.82" height="659.82" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="89.4551" result="effect1_foregroundBlur_3149_22848"/>
+</filter>
+<path id="stroke0_3149_22848" d="M238 8C251.255 8 262 18.7452 262 32V293.872C256.073 296.818 252 302.933 252 310C252 317.067 256.074 323.181 262 326.127V356C262 369.255 251.255 380 238 380H32C18.7452 380 8 369.255 8 356V326.127C13.9264 323.181 18 317.067 18 310C18 302.933 13.9267 296.818 8 293.872V32C8 18.7452 18.7452 8 32 8H238Z"/>
+</defs>
+</svg>
