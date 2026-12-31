@@ -1,3 +1,4 @@
+import { curve, time } from './motion.js';
 import { animate, duration } from './board.js';
 
 export const $ = (sel) => document.querySelector(sel);
@@ -35,6 +36,8 @@ export function display(name, markup, { cleanup, repeat, handlers = {}, active =
   dispose?.();
   dispose = cleanup;
   dismiss();
+  const sameDemo = screen.dataset.demo && name === 'home' && screen.className === name;
+  delete screen.dataset.demo;
   screen.className = name;
   screen.innerHTML = markup;
   screen.scrollTop = 0;
@@ -43,7 +46,7 @@ export function display(name, markup, { cleanup, repeat, handlers = {}, active =
     b.setAttribute('aria-pressed', String(b.dataset.go === active));
   replay = repeat;
   $('#replay').disabled = !repeat;
-  if (name !== 'map') animate(screen, [{ opacity: 0.55 }, { opacity: 1 }], 165);
+  if (name !== 'map' && !sameDemo) animate(screen, [{ opacity: 0.55 }, { opacity: 1 }], time.moderate);
 }
 export function dismiss() {
   cancelSheet = null;
@@ -51,10 +54,31 @@ export function dismiss() {
   modal.replaceChildren();
 }
 export function sheet(content, handlers, { cancel, plain = false } = {}) {
+  const focus = document.activeElement;
   screen.inert = true;
+  function close() {
+    const curtain = modal.firstChild;
+    dismiss();
+    focus?.focus({ preventScroll: true });
+    if (!curtain || !duration(1)) return;
+    curtain.inert = true;
+    curtain.style.pointerEvents = 'none';
+    $('#device').append(curtain);
+    animate(curtain.firstChild, [{}, { transform: 'translateY(102%)' }], time.moderate, {
+      easing: curve.expressiveExit,
+    });
+    animate(curtain, [{ opacity: 1 }, { opacity: 0 }], time.moderate).finished.then(
+      () => curtain.remove(),
+      () => curtain.remove(),
+    );
+  }
+  if (cancel === dismiss) cancel = close;
   cancelSheet = cancel;
   modal.innerHTML = `<div class="curtain ${plain ? 'plain' : ''}"><div class="sheet" role="dialog" aria-modal="true" aria-label="Действия"><i></i>${content}</div></div>`;
-  bind(modal, handlers);
+  bind(
+    modal,
+    Object.fromEntries(Object.entries(handlers).map(([id, fn]) => [id, fn === dismiss ? close : fn])),
+  );
   const c = modal.firstChild;
   c.onclick = (e) => {
     if (e.target === c) cancel?.();
@@ -67,11 +91,9 @@ export function sheet(content, handlers, { cancel, plain = false } = {}) {
     if (e.clientY - y > 50) cancel?.();
   };
   modal.querySelector('button')?.focus({ preventScroll: true });
-  animate(
-    c.firstChild,
-    [{ transform: 'translateY(102%)' }, { transform: 'translateY(0)' }],
-    plain ? 460 : 320,
-  );
+  animate(c.firstChild, [{ transform: 'translateY(102%)' }, { transform: 'translateY(0)' }], time.slow, {
+    easing: curve.expressiveEntrance,
+  });
 }
 export function pressed(group, idx) {
   for (const [i, b] of [...group.querySelectorAll('button')].entries())

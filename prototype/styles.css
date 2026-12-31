@@ -52,9 +52,9 @@ button {
   font: inherit;
   letter-spacing: inherit;
   transition:
-    transform 0.14s,
-    background-color 0.15s,
-    color 0.15s;
+    transform calc(var(--fastest) * var(--factor)) var(--productive-standard),
+    background-color calc(var(--fast) * var(--factor)) var(--productive-standard),
+    color calc(var(--fast) * var(--factor)) var(--productive-standard);
   touch-action: manipulation;
 }
 button:disabled {
@@ -115,7 +115,7 @@ main #screen.game-screen {
   background: #fff;
   box-shadow: 0 14px 60px -22px #34528627;
   border-radius: 28px;
-  padding: 22px 24px;
+  padding: 18px 20px;
   width: 365px;
   color: #1c2637;
   letter-spacing: -0.25px;
@@ -156,21 +156,22 @@ main #screen.game-screen {
     sans-serif;
   color: #596679;
   letter-spacing: -0.28px;
-  margin: 13px 0 7px;
+  margin: 10px 0 6px;
 }
 .grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 6px;
 }
 #admin .grid button {
   flex: 1 0 auto;
   min-width: 28%;
-  padding: 10px 10px;
+  padding: 7px 8px;
+  font-size: 13px;
 }
-#switcher section:first-child button:nth-child(4),
-#switcher section:first-child button:nth-child(5),
-#switcher section:nth-child(4) button:nth-child(-n + 2) {
+#switcher section:nth-child(2) button:nth-child(4),
+#switcher section:nth-child(2) button:nth-child(5),
+#switcher section:nth-child(5) button:nth-child(-n + 2) {
   min-width: 42%;
 }
 #admin button[aria-pressed='true']:not([data-rate]) {
@@ -181,7 +182,7 @@ main #screen.game-screen {
 #admin .rate {
   margin: 12px 0 10px;
   border-top: 1px solid #e8edf4;
-  padding-top: 16px;
+  padding-top: 12px;
 }
 .segments {
   display: flex;
@@ -834,7 +835,7 @@ main #screen.game-screen {
   border-radius: inherit;
   height: 100%;
   background: var(--blue);
-  transition: width calc(0.62s * var(--factor)) cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width calc(var(--moderate) * var(--factor)) var(--productive-standard);
 }
 .timer {
   position: absolute;
@@ -1153,7 +1154,7 @@ main #screen.game-screen {
   width: 100%;
   border-radius: 12px 12px 0 0;
   background: white;
-  box-shadow: 0 0 28px #0002;
+  box-shadow: 0 0 28px #0002, 0 72px white;
   padding: 36px 16px 40px;
   max-height: 96%;
   overflow: auto;
@@ -1262,10 +1263,6 @@ main #screen.game-screen {
 .intro h2 {
   font: 700 min(30px, 8cqw) / 1.2 var(--display);
   letter-spacing: 0.36px;
-}
-.profile-top b {
-  font: 680 27px/33px var(--display);
-  letter-spacing: -0.7px;
 }
 .intro .time-choice {
   font-size: 15px;
@@ -1591,39 +1588,6 @@ main #screen.game-screen {
   color: var(--blue);
   font-size: 13px;
   margin-right: 8px;
-}
-.account {
-  background: var(--bg);
-}
-.account article {
-  flex: 1;
-  overflow: auto;
-  padding: 0 16px 16px;
-}
-.profile-top {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 6px;
-  margin: 0 auto 20px;
-  width: 100%;
-}
-.profile-top img {
-  width: 52%;
-  max-height: 16cqh;
-  object-fit: contain;
-}
-.account article section {
-  background: white;
-  padding: 2px 16px;
-  border-radius: 22px;
-}
-.account section > div {
-  padding: 16px 0;
-}
-.account section > div + div {
-  border-top: 1px solid #0010240d;
 }
 @container phone (max-height:744px) {
   .trail {

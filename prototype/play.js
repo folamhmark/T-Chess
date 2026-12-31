@@ -1,3 +1,4 @@
+import { curve, time } from './motion.js';
 import { Chess } from './vendor/chess.js';
 import { Board, pieceNames, picture, animate, duration } from './board.js';
 import { bots, lessons, dailySet, position, scenarios, prepareScenario } from './content.js';
@@ -203,12 +204,13 @@ export class Play {
         out = b.cloneNode();
       out.textContent = old;
       b.after(out);
-      animate(out, [{ transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-14px)' }], 180, {
-        easing: 'ease-in',
+      animate(out, [{ transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-14px)' }], 200, {
+        easing: curve.productiveExit,
         fill: 'forwards',
       })?.finished.then(() => out.remove());
       if (!duration(1)) out.remove();
-      animate(b, [{ opacity: 0, transform: 'translateY(18px)' }, {}], 390, {
+      animate(b, [{ opacity: 0, transform: 'translateY(18px)' }, {}], time.moderate, {
+        easing: curve.productiveEntrance,
         delay: duration(130),
         fill: 'backwards',
       });
@@ -464,9 +466,9 @@ export class Play {
       const proceed = () => {
         if (this.closing) return;
         this.closing = true;
-        animate($('.sheet'), [{}, { transform: 'translateY(110%)' }], 240, {
+        animate($('.sheet'), [{}, { transform: 'translateY(110%)' }], time.moderate, {
           fill: 'forwards',
-          easing: 'ease-in',
+          easing: curve.expressiveExit,
         });
         this.later(() => {
           this.closing = false;
@@ -485,7 +487,7 @@ export class Play {
           this.board.render();
           this.taskHeader();
           this.update();
-        }, duration(240));
+        }, duration(time.moderate));
       };
       sheet(
         `<h2>${img((correct ? 'correct' : close ? 'better' : 'wrong') + '.svg')}${label}</h2>${button('next', go)}`,

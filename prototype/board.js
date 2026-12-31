@@ -1,3 +1,4 @@
+import { curve } from './motion.js';
 import { SQUARES } from './vendor/chess.js';
 
 export const pieceNames = { k: 'Король', q: 'Ферзь', r: 'Ладья', b: 'Слон', n: 'Конь', p: 'Пешка' };
@@ -11,7 +12,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 export const duration = (n) => (reduced.matches ? 0 : n / Number(document.body.dataset.rate || 1));
 export function animate(el, frames, ms, options = {}) {
   if (!el || !duration(ms)) return;
-  return el.animate(frames, { duration: duration(ms), easing: 'cubic-bezier(.22,.85,.3,1)', ...options });
+  return el.animate(frames, { duration: duration(ms), easing: curve.productiveStandard, ...options });
 }
 
 export class Board {
@@ -106,7 +107,7 @@ export class Board {
         { transform: 'translateY(-4%) scale(1.06)' },
       ],
       180,
-      { easing: 'cubic-bezier(.25,.42,.3,1)' },
+      { easing: curve.productiveStandard },
     );
     if (piece.type === 'k') {
       for (const dst of SQUARES) {
@@ -251,7 +252,7 @@ export class Board {
       }
       frames.push({ transform: pose(0, 0, '1.025,.98'), offset: 0.88 }, { transform: pose(0, 0) });
       const animation = animate(piece, frames, ms, {
-        easing: 'cubic-bezier(.27,.12,.32,1)',
+        easing: curve.productiveStandard,
         delay: main ? 0 : duration(38),
         fill: 'backwards',
       });
@@ -292,7 +293,7 @@ export class Board {
         225,
         {
           delay: duration(release?.dragged ? 0 : ms * 0.33),
-          easing: 'cubic-bezier(.35,0,.4,1)',
+          easing: curve.productiveStandard,
           fill: 'forwards',
         },
       );

@@ -6,6 +6,11 @@ import { collection, special, monthly, monthName } from './titles.js';
 import { medal } from './medals.js';
 import { Play } from './play.js';
 
+import { paintWeek, advance, exampleStep, openProfile } from './calendar.js';
+import { exampleCalendar } from './calendar-model.js';
+import { installMotion } from './motion.js';
+
+installMotion();
 const data = read();
 const total = () => streak(data.days);
 const dayName = (day) => localDate(day).toLocaleDateString('ru', { day: 'numeric', month: 'long' });
@@ -21,40 +26,20 @@ const lesson = (i = 0) => play({ lesson: i });
 const daily = () => play({ lesson: null });
 const local = () => play({ local: true, minutes });
 
-function week(today) {
-  return Array.from({ length: 5 }, (_, i) => {
-    const day = today + i - 4,
-      date = localDate(day),
-      on = !!data.days[day];
-    return `<button class="day ${i === 4 ? 'today' : ''}" data-day="${day}" aria-label="${dayName(day)}, ${on ? 'день засчитан' : 'нет активности'}">
-      <span>${['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'][date.getDay()]}</span>
-      <b>${date.getDate()}</b><i>${img(on ? 'check.svg' : 'miss.svg')}${on ? '<span class="tui-check"></span>' : ''}</i></button>`;
-  }).join('');
-}
 function ring(count) {
   return `<span class="ring"><svg viewBox="0 0 68 68" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => `<circle cx="34" cy="34" r="29.5" pathLength="100" stroke="${i < count ? '#ffdd2d' : '#e3e7eb'}" transform="rotate(${i * 72 - 80} 34 34)" />`).join('')}</svg>
     <strong>${count}<span>/5</span></strong></span>`;
 }
-function aboutDay(day) {
-  const active = data.days[day];
+function showStreak(count = total()) {
   sheet(
-    `<h2>${dayName(day)} · ${active ? 'День засчитан' : 'Нет активности'}</h2>
-    <p>${active ? active.join(' · ') : day === dayId() ? 'Завершите партию, пройдите урок или решите все пять задач дня, чтобы продлить серию.' : 'В этот день не было завершённых занятий.'}</p>
-    <button class="yellow" data-go="ok">Понятно</button>`,
-    { ok: dismiss },
-    { cancel: dismiss },
-  );
-}
-function showStreak() {
-  sheet(
-    `<h2>${img('fire.svg')} Серия — ${total()} ${daysLabel(total())}</h2>
+    `<h2>${img('fire.svg')} Серия — ${count} ${daysLabel(count)}</h2>
     <p>Завершите партию, пройдите урок или решите пять задач дня. За день можно получить один плюс к серии. Пропуск дня сбрасывает серию.</p>
     <button class="yellow" data-go="ok">Понятно</button>`,
     { ok: dismiss },
     { cancel: dismiss },
   );
 }
-function header(title = '') {
+function header(title = '', demo = false) {
   return `
     <div class="pattern">${'<i></i>'.repeat(55)}</div>
     <div class="homehead">
@@ -64,6 +49,7 @@ function header(title = '') {
           ? `<button class="close" aria-label="Назад" data-go="back">${img('titles-back.svg')}</button><strong>${title}</strong>`
           : `<button class="close" aria-label="Закрыть" data-go="exit">${img('close.svg')}</button>`
       }
+      ${demo ? '<button class="demo-label" data-go="real">Демо ×</button>' : ''}
       <button class="streak" aria-label="Серия дней" data-go="streak">${img('fire.svg')}${total()}</button></div>
     </div>`;
 }
@@ -75,25 +61,77 @@ const snowfall = `<div class="snowfall" aria-hidden="true">${Array.from({ length
   return `<i style="left:${(i * 17) % 101}%;width:${size}px;--drift:${(i % 2 ? -1 : 1) * (12 + (i % 11))}px;--fall:${seconds.toFixed(2)}s;--phase:${(-phase * seconds).toFixed(2)}s"></i>`;
 }).join('')}</div>`;
 
+let demoView, demoTimer, lastHome;
+const stopDemo = () => clearTimeout(demoTimer);
+const personal = () => ({ today: dayId(), days: data.days });
+const seenKey = 't-chess.prototype.calendar';
 function home() {
-  const today = dayId();
+  showHome();
+}
+
+function showHome(preview = null, active = 'home', repeat = home) {
+  demoView = preview;
+  const view = preview || personal();
+  const { today } = view;
+  const profileDay = (day) => profileScreen(demoView, day);
+  function exercise(begin) {
+    if (!preview) return begin;
+    return () => {
+      stopDemo();
+      sheet(
+        '<h2>Выйти из демо?</h2><p>Занятие продолжится в личном профиле. Дни из демо не попадут в вашу статистику.</p><button class="yellow" data-go="begin">Начать занятие</button><button class="link" data-go="cancel">Остаться в демо</button>',
+        { begin, cancel: dismiss },
+        { cancel: dismiss },
+      );
+    };
+  }
+  const explain = () => {
+    stopDemo();
+    const current = demoView || view;
+    showStreak(streak(current.days, current.today));
+  };
   display(
     'home',
-    `${header()}
+    `${header('', preview)}
     ${snowfall}
     <div class="hero" role="img" aria-label="Шахматы">${img('hero.png', 'bird')}${img('logo.png', 'logo')}</div>
     <div class="homecards">
-      <div class="week">${week(today)}</div>
-      <button class="daily-card" data-go="daily"><b>Задачи дня</b><span>Каждый день новые</span>${ring(data.daily[today] || 0)}</button>
+      <div class="week" role="group" aria-label="Последние пять дней"></div>
+      <button class="daily-card" data-go="daily"><b>Задачи дня</b><span>Каждый день новые</span>${ring(preview ? demoPuzzles(preview) : data.daily[today] || 0)}</button>
       <div class="pair">
         <button data-go="map">${img('book.svg', 'book')}<b>Обучение</b><span>Карта уроков</span></button>
         <button data-go="pick">${img('bot.png', 'homebot')}<b>Игра с ботом</b></button>
       </div>
     </div>${tabs('home')}`,
-    { handlers: { ...nav, exit: closed, streak: showStreak, daily, map, pick }, repeat: home },
+    {
+      handlers: {
+        ...nav,
+        profile: () => profileDay(),
+        real: home,
+        exit: closed,
+        streak: explain,
+        daily: exercise(daily),
+        map: exercise(map),
+        pick: exercise(pick),
+      },
+      repeat,
+      active,
+      cleanup: stopDemo,
+    },
   );
-  screen.dataset.day = today;
-  screen.querySelectorAll('[data-day]').forEach((b) => (b.onclick = () => aboutDay(+b.dataset.day)));
+  if (preview) {
+    screen.dataset.demo = 'true';
+    $('.week').addEventListener('click', stopDemo);
+    paintWeek(view, null, profileDay);
+    return;
+  }
+  try {
+    const previous = Number(localStorage.getItem(seenKey));
+    if (!lastHome && previous < today && today - previous <= 5)
+      lastHome = { today: previous, count: streak(data.days, previous) };
+    localStorage.setItem(seenKey, String(today));
+  } catch {}
+  lastHome = paintWeek(view, lastHome, profileDay);
   animate(
     $('.bird'),
     [
@@ -109,6 +147,29 @@ function home() {
     430,
     { delay: duration(100), fill: 'backwards' },
   );
+}
+const demoPuzzles = ({ today, days }) => (days[today]?.includes('Задачи дня') ? 5 : 0);
+const demoSteps = ['timeline', 'completeDay', 'tomorrow', 'skipDay', 'turnMonth'];
+function simulate(action, current = screen.dataset.demo ? demoView : null) {
+  const initial = exampleStep(action, current);
+  const running = action === 'timeline';
+  showHome(initial, action, () => simulate(action, initial));
+  const queue = running
+    ? ['Партия', 'tomorrow', 'Урок', 'tomorrow', 'skipDay', 'Задачи дня', 'tomorrow', 'Партия']
+    : [action];
+  function step() {
+    const kind = queue.shift();
+    const { today, days } = demoView;
+    const prev = { today, complete: !!days[today], count: streak(days, today) };
+    demoView = demoSteps.includes(kind) ? advance(demoView, kind) : advance(demoView, 'completeDay', kind);
+    paintWeek(demoView, prev, (day) => profileScreen(demoView, day));
+    $('.ring').outerHTML = ring(demoPuzzles(demoView));
+    if (queue.length) demoTimer = setTimeout(step, duration(880));
+  }
+  demoTimer = setTimeout(step, duration(current && !running && action !== 'turnMonth' ? 50 : 490));
+}
+function demoProfile() {
+  profileScreen(exampleCalendar());
 }
 function closed() {
   display(
@@ -147,7 +208,7 @@ function titles(preview = false) {
       handlers: {
         ...nav,
         back: home,
-        streak: showStreak,
+        streak: () => showStreak(),
         ...Object.fromEntries(all.map((t) => [t.id, () => detail(t)])),
       },
       repeat: () => titles(preview),
@@ -202,6 +263,13 @@ function titles(preview = false) {
   }
 }
 function profile() {
+  profileScreen();
+}
+function profileScreen(preview = null, from) {
+  demoView = preview;
+  const view = preview || personal();
+  const completed = !!view.days[view.today];
+  const puzzles = data.daily[view.today] || 0;
   const stats = [
     ['Лучшая серия', data.best + ' ' + daysLabel(data.best)],
     ['Партий', data.games],
@@ -211,14 +279,31 @@ function profile() {
     ['Стопок решено', achieved()],
     ['Получено титулов', Object.keys(data.titles || {}).length + ' из ' + (special.length + monthly.length)],
   ];
-  display(
-    'account',
-    `${bar('Профиль')}<article>
-    <button class="profile-top" data-go="streak">${img('hero.png')}<b>Серия — ${total()} ${daysLabel(total())}</b></button>
-    <section>${stats.map(([n, v]) => `<div class="row"><span>${n}</span><b>${v}</b></div>`).join('')}</section>
-    </article>${tabs('profile')}`,
-    { active: 'profile', handlers: { ...nav, back: home, streak: showStreak } },
-  );
+  const back = preview ? () => showHome(preview, 'demoProfile', back) : home;
+  const replay = () => profileScreen(preview);
+  openProfile({
+    view,
+    from,
+    nav: { ...nav, home: back, profile: replay },
+    lifetime: preview ? null : stats,
+    cta: preview
+      ? completed
+        ? 'Следующий день'
+        : 'Зачесть день в демо'
+      : puzzles === 5
+        ? 'Сыграть партию'
+        : puzzles
+          ? 'Продолжить задачи · ' + puzzles + ' из 5'
+          : 'Решать задачи дня',
+    action: preview
+      ? () => simulate(completed ? 'tomorrow' : 'completeDay', preview)
+      : puzzles === 5
+        ? pick
+        : daily,
+    replay,
+    exit: preview ? home : null,
+    explain: () => showStreak(streak(view.days, view.today)),
+  });
 }
 function map() {
   const next = lessons.findIndex((_, i) => data.lessons[i] !== 5);
@@ -401,6 +486,8 @@ function result(type, preview = false) {
   else reveal.finish();
 }
 const actions = {
+  ...Object.fromEntries(demoSteps.map((key) => [key, () => simulate(key)])),
+  demoProfile,
   home,
   titles: nav.titles,
   showcase: () => titles(true),
@@ -424,6 +511,17 @@ const actions = {
 };
 controls(
   [
+    [
+      'Календарь · демо',
+      {
+        timeline: 'По дням',
+        completeDay: 'Зачесть день',
+        tomorrow: 'Завтра',
+        skipDay: 'Пропуск',
+        turnMonth: 'Смена месяца',
+        demoProfile: 'Профиль',
+      },
+    ],
     [
       'Экраны',
       {
@@ -468,10 +566,21 @@ controls(
   ],
   actions,
 );
-home();
-setInterval(() => {
-  if (+screen.dataset.day === dayId()) return;
+function start() {
+  if (location.hash === '#calendar') simulate('timeline');
+  else if (location.hash === '#profile') demoProfile();
+  else home();
+}
+start();
+window.addEventListener('hashchange', start);
+function refreshDate() {
+  if (screen.dataset.demo || +screen.dataset.day === dayId()) return;
+  if (screen.className === 'account') profile();
   if (screen.className === 'home') home();
   if (screen.className === 'titles')
     titles($('#switcher [data-go="showcase"]').getAttribute('aria-pressed') === 'true');
-}, 10000);
+}
+setInterval(refreshDate, 10000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshDate();
+});

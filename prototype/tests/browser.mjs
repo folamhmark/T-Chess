@@ -70,6 +70,7 @@ try {
       const css = getComputedStyle(el, ps);
       return {
         background: css.backgroundColor,
+        image: css.backgroundImage,
         shadow: css.boxShadow,
         width: css.width,
         radius: css.borderRadius,
@@ -82,8 +83,13 @@ try {
   const target = await paint('e4', '::before');
   assert.equal(target.width, (await paint('e4')).width);
   assert.equal(target.radius, (await paint('e4')).radius);
-  assert.equal(target.background, 'rgb(137, 183, 244)');
+  assert.equal(target.background, 'rgba(0, 0, 0, 0)');
+  assert.match(target.image, /^linear-gradient\(/);
+  assert.match(target.image, /rgba\(166, 225, 205, 0\./);
+  assert.match(target.shadow, /rgba\(166, 225, 205,/);
   assert.deepEqual(await paint('e3', '::before'), target);
+  await sq('e3').hover();
+  assert.notEqual((await paint('e3', '::before')).shadow, target.shadow);
   await sq('e3').click();
   assert.deepEqual(await paint('e2'), await paint('e3'));
   assert.equal((await paint('e3')).background, 'rgb(255, 228, 122)');
@@ -120,6 +126,13 @@ try {
   await move('e5d4');
   await sq('e3').click();
   assert.deepEqual(await paint('d4', '::before'), take);
+  await admin('local');
+  for (const a of ['e2e4', 'e7e5', 'f1c4', 'f7f6']) await move(a);
+  await sq('c4').click();
+  assert.deepEqual(await paint('f7', '::before'), target);
+  assert.equal((await paint('f7')).background, 'rgb(237, 243, 255)');
+  await sq('c4').click();
+  assert.deepEqual(await paint('f7'), source);
   await admin('local');
   for (const a of ['f2f3', 'e7e5', 'g2g4', 'd8h4']) await move(a);
   await modal('next');
